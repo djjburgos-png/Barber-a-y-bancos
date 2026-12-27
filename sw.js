@@ -1,4 +1,4 @@
-const CACHE_NAME = 'barberia-bancos-v1';
+const CACHE_NAME = 'barberia-bancos-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,13 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) => Promise.all(
+        CORE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' }))
+            .then((res) => (res && res.ok ? cache.put(url, res) : cache.add(url)))
+            .catch(() => cache.add(url))
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -35,12 +41,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: serve cached app shell offline-first
+  // Navigation requests: serve cached app shell offline-first, refresh silently when online
   if (req.mode === 'navigate') {
     event.respondWith(
       caches.match('./index.html').then((cached) => {
         if (cached) {
-          // Refresh cache silently when online
           fetch(req).then((res) => {
             if (res && res.ok) {
               caches.open(CACHE_NAME).then((c) => c.put('./index.html', res.clone()));
