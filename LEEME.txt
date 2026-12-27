@@ -1,0 +1,33 @@
+PAQUETE PWA - BARBERÍA Y BANCOS
+================================
+
+Archivos incluidos (deben ir TODOS juntos en la misma carpeta):
+- index.html             -> Aplicación completa (código limpio sin dependencias externas)
+- manifest.json          -> Configuración para instalarla a pantalla completa
+- sw.js                  -> Service Worker para que abra sin internet / sin datos
+- icon.svg               -> Ícono vectorial
+- icon-192.png           -> Ícono Android 192x192
+- icon-512.png           -> Ícono Android 512x512
+- icon-maskable-512.png  -> Ícono adaptativo Android (sin recortes)
+- apple-touch-icon.png   -> Ícono iPhone / iPad (180x180)
+
+CÓMO SUBIRLA GRATIS (OPCIÓN MÁS RÁPIDA: NETLIFY DROP)
+1. Descomprime este archivo ZIP en una carpeta.
+2. Entra en https://app.netlify.com/drop (crea cuenta gratis si te la pide para mantener el enlace activo).
+3. Arrastra la CARPETA descomprimida (no el ZIP suelto) al recuadro de subida.
+4. En segundos te dará un enlace https://....netlify.app
+
+CÓMO INSTALARLA EN EL CELULAR (SOLO NECESITAS INTERNET LA PRIMERA VEZ)
+- Android (Chrome):
+  1. Abre tu enlace https:// en Chrome y espera unos segundos para que guarde la caché.
+  2. Toca el botón dorado "Instalar" arriba a la derecha (o menú ⋮ -> Instalar aplicación / Agregar a pantalla principal).
+  3. Confirma y listo: aparecerá como app en tu teléfono y abrirá sin gastar datos.
+
+- iPhone (Safari):
+  1. Abre tu enlace https:// en Safari.
+  2. Toca Compartir (cuadro con flecha hacia arriba).
+  3. Elige "Agregar a la pantalla de inicio".
+
+PRIVACIDAD Y RESPALDOS
+- Aunque el enlace sea público, nadie ve tus datos: todo se guarda únicamente dentro de la memoria de tu teléfono.
+- Si antes anotaste cosas en Google Sites, entra allí -> Ajustes/Exportar respaldo JSON y luego impórtalo en esta app instalada.

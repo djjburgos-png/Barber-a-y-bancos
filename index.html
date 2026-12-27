@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Barbería y Bancos</title>
+  <meta name="description" content="Control diario de cortes, reparto automático por bancos, moto, comida y deudas a tasa BCV." />
+  <meta name="theme-color" content="#0f2942" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Barbería" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #dfe6ef;
+      --navy: #0f2942;
+      --navy-2: #183d61;
+      --text: #14213d;
+      --muted: #5a6a7e;
+      --green: #0d7a5f;
+      --green-bg: #e6f5f0;
+      --amber: #b4690e;
+      --amber-bg: #fef4e6;
+      --red: #b92e2e;
+      --red-bg: #fdecec;
+      --blue: #1d5fa7;
+      --blue-bg: #e8f1fb;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 41, 66, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: calc(78px + var(--safe-bottom));
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      box-shadow: 0 2px 12px rgba(15, 41, 66, 0.18);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.82;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2dd4bf;
+    }
+    .status-dot.offline { background: #fbbf24; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .bcv-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .bcv-pill:active { transform: scale(0.97); }
+
+    .install-btn {
+      background: #d49a2a;
+      color: #0f2942;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+    .install-btn.show { display: inline-flex; align-items: center; gap: 4px; }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.red { color: var(--red); }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .act-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .act-btn span.ico { font-size: 17px; line-height: 1; }
+    .act-btn.primary {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .act-btn:active { transform: scale(0.97); }
+
+    .tariff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tariff-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tariff-btn:active { background: #e8eef6; transform: scale(0.98); }
+    .tariff-name { font-size: 12.5px; font-weight: 700; color: var(--navy); }
+    .tariff-price { font-size: 14px; font-weight: 800; color: var(--green); }
+    .tariff-cost { font-size: 11px; color: var(--muted); }
+
+    .alloc-item {
+      padding: 9px 0;
+      border-bottom: 1px solid #edf1f7;
+    }
+    .alloc-item:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .alloc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+    .alloc-label { font-weight: 700; color: var(--text); }
+    .alloc-bank-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .alloc-nums { font-weight: 700; text-align: right; white-space: nowrap; }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e9eff6;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--navy);
+      transition: width 0.25s ease;
+    }
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.amber { background: #d49a2a; }
+    .bar-fill.red { background: var(--red); }
+    .bar-fill.blue { background: var(--blue); }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: var(--blue-bg); color: var(--blue); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border-color: #f3c4c4; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .mov-list { display: flex; flex-direction: column; }
+    .mov-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf1f7;
+    }
+    .mov-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .mov-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+    .mov-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .mov-right { text-align: right; flex-shrink: 0; }
+    .mov-amt { font-weight: 800; font-size: 13.5px; }
+    .mov-amt.pos { color: var(--green); }
+    .mov-amt.neg { color: var(--red); }
+    .mov-amt.neu { color: var(--blue); }
+    .mov-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 3px 0 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .mov-del:hover { color: var(--red); }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .transfer-card {
+      background: var(--amber-bg);
+      border: 1px solid #f2d4a7;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .transfer-text { font-size: 13px; color: var(--text); }
+    .transfer-text strong { color: var(--navy); }
+    .transfer-amt { font-size: 15px; font-weight: 800; color: var(--amber); margin-top: 2px; }
+
+    .bank-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      background: var(--surface-2);
+    }
+    .bank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .bank-name { font-weight: 700; font-size: 14px; color: var(--navy); }
+    .bank-type { font-size: 11px; color: var(--muted); }
+    .bank-bal { font-weight: 800; font-size: 16px; color: var(--navy); text-align: right; }
+    .bank-bal.neg { color: var(--red); }
+    .bank-diff { font-size: 11.5px; font-weight: 700; margin-top: 2px; text-align: right; }
+    .bank-diff.ok { color: var(--green); }
+    .bank-diff.send { color: var(--amber); }
+    .bank-diff.recv { color: var(--blue); }
+    .bank-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .debt-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    .debt-card.paid { background: var(--green-bg); border-color: #b7e4d5; }
+    .debt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .debt-name { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .debt-rem { font-size: 17px; font-weight: 800; color: var(--red); text-align: right; }
+    .debt-rem.done { color: var(--green); }
+    .debt-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0 10px;
+      font-size: 11.5px;
+      background: var(--surface-2);
+      border-radius: 9px;
+      padding: 8px;
+    }
+    .debt-stats div span { display: block; color: var(--muted); font-size: 10.5px; }
+    .debt-stats div strong { color: var(--navy); font-size: 12.5px; }
+
+    .form-group { margin-bottom: 11px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 41, 66, 0.22);
+      border-color: var(--navy);
+    }
+    textarea { min-height: 92px; resize: vertical; font-size: 12.5px; }
+
+    .field-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .map-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #edf1f7;
+    }
+    .map-row:last-child { border-bottom: none; }
+    .map-label { font-size: 13px; font-weight: 700; color: var(--text); }
+
+    .alert-box {
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      margin-bottom: 11px;
+    }
+    .alert-warn { background: var(--amber-bg); color: #7c4406; border: 1px solid #f2d4a7; }
+    .alert-ok { background: var(--green-bg); color: #0a5844; border: 1px solid #b7e4d5; }
+    .alert-err { background: var(--red-bg); color: #8c1f1f; border: 1px solid #f3c4c4; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + var(--safe-bottom));
+      box-shadow: 0 -2px 12px rgba(15, 41, 66, 0.08);
+    }
+    .nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1.1; }
+    .nav-btn.active { color: var(--navy); background: #edf2f8; }
+
+    /* Inline Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 22, 36, 0.52);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 16px calc(16px + var(--safe-bottom));
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      animation: slideUp 0.18s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; color: var(--navy); margin: 0; }
+    .modal-close {
+      background: #eef2f7;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-size: 16px;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(12px);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    .tariff-edit-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.9fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .tariff-edit-row input { padding: 7px 8px; font-size: 13px; }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="Barbería y Bancos" />
+        <div>
+          <div class="brand-title">Barbería y Bancos</div>
+          <div class="brand-sub">
+            <span class="status-dot" id="connDot"></span>
+            <span id="connText">Listo sin conexión</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button type="button" class="install-btn" id="installBtn">Instalar</button>
+        <button type="button" class="bcv-pill" id="bcvHeaderBtn" title="Editar tasa BCV">BCV 949,22</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: HOY -->
+    <section class="tab-panel active" id="tab-hoy">
+      <div id="hoyAlerts"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Disponible total</div>
+          <div class="kpi-val" id="kpiTotalBs">Bs. 0,00</div>
+          <div class="kpi-sub" id="kpiTotalUsd">$0,00 BCV</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Hoy (servicios)</div>
+          <div class="kpi-val green" id="kpiTodayNet">Bs. 0,00</div>
+          <div class="kpi-sub" id="kpiTodayMeta">0 cortes hoy · Bruto Bs. 0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Comida semanal</div>
+          <div class="kpi-val amber" id="kpiFoodRem">$20,00</div>
+          <div class="kpi-sub" id="kpiFoodSub">Cubierto: 0% · Bs. 0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Deudas restantes</div>
+          <div class="kpi-val red" id="kpiDebtRem">$150,00</div>
+          <div class="kpi-sub" id="kpiDebtSub">Bs. 142.383 BCV</div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="act-btn primary" data-action="open-service">
+          <span class="ico">✂️</span>Servicio
+        </button>
+        <button type="button" class="act-btn" data-action="open-expense">
+          <span class="ico">➖</span>Gasto
+        </button>
+        <button type="button" class="act-btn" data-action="open-debt-pay">
+          <span class="ico">💳</span>Deuda
+        </button>
+        <button type="button" class="act-btn" data-action="open-transfer">
+          <span class="ico">⇄</span>Mover
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Registro rápido (1 toque)</h2>
+          <span class="card-sub">Elige tarifa y banco</span>
+        </div>
+        <div class="tariff-grid" id="quickTariffs"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Reparto automático en orden</h2>
+          <span class="badge badge-blue" id="pendingTransferBadge">0 mov. pendientes</span>
+        </div>
+        <div class="card-sub" style="margin-bottom:8px;">
+          Prioridad exacta: 1) Moto e insumos → 2) Comida semanal → 3) Deudas → 4) Libre
+        </div>
+        <div id="allocBreakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Movimientos</h2>
+          <button type="button" class="btn btn-sm" id="copySummaryBtn">Resumen WhatsApp</button>
+        </div>
+        <div class="filter-pills" id="movFilters">
+          <button type="button" class="pill-btn active" data-filter="today">Hoy</button>
+          <button type="button" class="pill-btn" data-filter="week">Semana</button>
+          <button type="button" class="pill-btn" data-filter="all">Todos</button>
+        </div>
+        <div class="mov-list" id="movList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BANCOS -->
+    <section class="tab-panel" id="tab-bancos">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Transferencias sugeridas</h2>
+          <button type="button" class="btn btn-sm" id="copyTransfersBtn">Copiar lista</button>
+        </div>
+        <div id="transfersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Tus 5 bancos y efectivo</h2>
+          <button type="button" class="btn btn-sm" data-action="open-transfer">+ Mover</button>
+        </div>
+        <div id="banksList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Dónde guardar cada pote</h2>
+          <span class="card-sub">Se recalcula al instante</span>
+        </div>
+        <div id="categoryMapList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEUDAS -->
+    <section class="tab-panel" id="tab-deudas">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Deudas activas (tasa BCV)</h2>
+            <div class="card-sub" id="debtsSummaryLine">Orden: menor/prioridad primero</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-add-debt">+ Agregar</button>
+        </div>
+        <div id="debtsList"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:6px;">Regla práctica de pago</h2>
+        <div class="card-sub">
+          1. Verifica en <strong>Cashea</strong> y <strong>Ubii App</strong> el monto exacto con mora/reactivación y edítalo arriba.<br/>
+          2. No dejes bolívares quietos: cuando completes el monto asignado en tu banco de deudas, págalo el mismo día para que la tasa BCV no te infle el saldo.<br/>
+          3. Desconfía de cobros o "reactivaciones" por fuera de la app oficial.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AJUSTES -->
+    <section class="tab-panel" id="tab-ajustes">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">Tasa BCV y meta semanal</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="setBcv">Tasa BCV (Bs./USD)</label>
+            <input type="number" id="setBcv" step="0.01" inputmode="decimal" />
+          </div>
+          <div class="form-group">
+            <label for="setFood">Comida semanal ($ BCV)</label>
+            <input type="number" id="setFood" step="0.5" inputmode="decimal" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="setBcvNote">Referencia / fecha de tasa</label>
+          <input type="text" id="setBcvNote" placeholder="Ej: Ref. BCV lun 28/12/2026" />
+        </div>
+        <div class="form-group">
+          <label for="setWeekStart">Inicio de semana actual (comida)</label>
+          <input type="date" id="setWeekStart" />
+          <div class="field-hint">Cuenta los gastos de comida desde esta fecha.</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">Guardar cambios</button>
+          <button type="button" class="btn" id="newWeekBtn">Iniciar semana hoy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Tarifas rápidas (Bs.)</h2>
+          <button type="button" class="btn btn-sm" id="addTariffBtn">+ Tarifa</button>
+        </div>
+        <div class="card-sub" style="margin-bottom:8px;">Nombre | Precio cobrado | Costo moto e insumos</div>
+        <div id="tariffsEditor"></div>
+        <button type="button" class="btn btn-primary btn-sm" id="saveTariffsBtn" style="margin-top:6px;">Guardar tarifas</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:6px;">Respaldo y sincronización manual</h2>
+        <div class="card-sub" style="margin-bottom:10px;">
+          Todos tus datos se guardan <strong>solo en este dispositivo</strong>. Exporta un respaldo cada par de días o para pasarlo entre el celular y la PC.
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Descargar respaldo JSON</button>
+          <button type="button" class="btn btn-sm" id="copyJsonBtn">Copiar JSON</button>
+          <button type="button" class="btn btn-sm" id="importJsonBtn">Importar respaldo</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        <div class="divider"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="copySummaryBtn2">Copiar resumen WhatsApp</button>
+          <button type="button" class="btn btn-danger btn-sm" id="resetAllBtn">Reiniciar todo a cero</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:6px;">Estado de la app (PWA)</h2>
+        <div class="card-sub" id="pwaInfoText">Verificando compatibilidad sin conexión...</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-tab="hoy">
+        <span class="ico">📊</span><span>Hoy</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="bancos">
+        <span class="ico">🏦</span><span>Bancos</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="deudas">
+        <span class="ico">💳</span><span>Deudas</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="ajustes">
+        <span class="ico">⚙️</span><span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Inline Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalTitle">Título</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Cerrar">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "barberia_bancos_v1";
+
+      function todayLocalISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function mondayOfCurrentWeekISO() {
+        const d = new Date();
+        const day = d.getDay(); // 0=Sun..6=Sat
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${dd}`;
+      }
+
+      function uid(prefix = "id") {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function defaultState() {
+        return {
+          version: 1,
+          bcvRate: 949.22,
+          bcvNote: "Ref. BCV lun 28/12/2026",
+          foodGoalUsd: 20,
+          weekStart: mondayOfCurrentWeekISO(),
+          tariffs: [
+            { id: "t1", name: "Corte a domicilio", priceBs: 9500, costBs: 1000 },
+            { id: "t2", name: "Combo corte + barba", priceBs: 12000, costBs: 1200 },
+            { id: "t3", name: "Corte tarifa local", priceBs: 7700, costBs: 1000 },
+            { id: "t4", name: "Tarifa previa", priceBs: 7000, costBs: 1000 }
+          ],
+          accounts: [
+            { id: "a1", name: "Banco Principal", type: "bank", initialBs: 0 },
+            { id: "a2", name: "Banco 2 (Comida)", type: "bank", initialBs: 0 },
+            { id: "a3", name: "Banco 3 (Deudas)", type: "bank", initialBs: 0 },
+            { id: "a4", name: "Banco 4 (Moto)", type: "bank", initialBs: 0 },
+            { id: "a5", name: "Efectivo / Divisas", type: "cash", initialBs: 0 }
+          ],
+          categoryMap: {
+            moto: "a4",
+            comida: "a2",
+            deudas: "a3",
+            libre: "a1"
+          },
+          debts: [
+            { id: "d1", name: "Ubii App", principalUsd: 50, moraUsd: 0, paidUsd: 0, priority: 1, note: "Vencida — prioridad 1" },
+            { id: "d2", name: "Cashea (Nivel 1)", principalUsd: 100, moraUsd: 0, paidUsd: 0, priority: 2, note: "Edita mora si aplica ($4/cuota)" }
+          ],
+          movements: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return sanitizeState(parsed);
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function sanitizeState(s) {
+        const def = defaultState();
+        if (!s || typeof s !== "object") return def;
+        const out = {
+          version: 1,
+          bcvRate: Number(s.bcvRate) > 0 ? Number(s.bcvRate) : def.bcvRate,
+          bcvNote: typeof s.bcvNote === "string" ? s.bcvNote : def.bcvNote,
+          foodGoalUsd: Number(s.foodGoalUsd) >= 0 ? Number(s.foodGoalUsd) : def.foodGoalUsd,
+          weekStart: /^\d{4}-\d{2}-\d{2}$/.test(s.weekStart || "") ? s.weekStart : def.weekStart,
+          tariffs: Array.isArray(s.tariffs) && s.tariffs.length ? s.tariffs.map((t, i) => ({
+            id: String(t.id || `t${i + 1}`),
+            name: String(t.name || "Servicio"),
+            priceBs: round2(num(t.priceBs)),
+            costBs: round2(Math.max(0, num(t.costBs)))
+          })) : def.tariffs,
+          accounts: Array.isArray(s.accounts) && s.accounts.length ? s.accounts.map((a, i) => ({
+            id: String(a.id || `a${i + 1}`),
+            name: String(a.name || `Cuenta ${i + 1}`),
+            type: a.type === "cash" ? "cash" : "bank",
+            initialBs: round2(num(a.initialBs))
+          })) : def.accounts,
+          categoryMap: {},
+          debts: Array.isArray(s.debts) ? s.debts.map((d, i) => ({
+            id: String(d.id || `d${i + 1}`),
+            name: String(d.name || "Deuda"),
+            principalUsd: round2(Math.max(0, num(d.principalUsd))),
+            moraUsd: round2(Math.max(0, num(d.moraUsd))),
+            paidUsd: round2(Math.max(0, num(d.paidUsd))),
+            priority: Math.max(1, parseInt(d.priority, 10) || (i + 1)),
+            note: String(d.note || "")
+          })) : def.debts,
+          movements: Array.isArray(s.movements) ? s.movements.filter(m => m && typeof m === "object").map(m => ({
+            id: String(m.id || uid("m")),
+            ts: Number(m.ts) || Date.now(),
+            date: /^\d{4}-\d{2}-\d{2}$/.test(m.date || "") ? m.date : todayLocalISO(),
+            kind: ["service", "expense", "transfer", "debt_payment", "income_other"].includes(m.kind) ? m.kind : "expense",
+            title: String(m.title || "Movimiento"),
+            grossBs: round2(Math.max(0, num(m.grossBs))),
+            costBs: round2(Math.max(0, num(m.costBs))),
+            usdAmount: round2(Math.max(0, num(m.usdAmount))),
+            accountId: String(m.accountId || ""),
+            toAccountId: String(m.toAccountId || ""),
+            category: ["moto", "comida", "deudas", "libre"].includes(m.category) ? m.category : "libre",
+            debtId: String(m.debtId || ""),
+            note: String(m.note || "")
+          })) : []
+        };
+        const accIds = new Set(out.accounts.map(a => a.id));
+        const fallbackAcc = out.accounts[0].id;
+        ["moto", "comida", "deudas", "libre"].forEach(cat => {
+          const v = s.categoryMap && s.categoryMap[cat];
+          out.categoryMap[cat] = accIds.has(v) ? v : fallbackAcc;
+        });
+        return out;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast("No se pudo guardar en este navegador");
+        }
+      }
+
+      function num(v) {
+        if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+        const s = String(v ?? "").trim().replace(",", ".");
+        const n = parseFloat(s);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function round2(n) {
+        return Math.round((n + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtBs(val, decimals = 2) {
+        const neg = val < -0.004;
+        const abs = Math.abs(val);
+        const fixed = abs.toFixed(decimals);
+        const parts = fixed.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return `${neg ? "-" : ""}Bs. ${decimals > 0 ? parts[0] + "," + parts[1] : parts[0]}`;
+      }
+
+      function fmtUsd(val) {
+        const neg = val < -0.004;
+        const abs = Math.abs(val).toFixed(2);
+        const parts = abs.split(".");
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return `${neg ? "-" : ""}$${parts[0]},${parts[1]}`;
+      }
+
+      function fmtDateShort(iso) {
+        if (!iso || iso.length < 10) return iso || "";
+        const [y, m, d] = iso.split("-");
+        return `${d}/${m}`;
+      }
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      let state = loadState();
+      let movFilter = "today";
+      let deferredInstallPrompt = null;
+      let swStatusText = "Sin verificar";
+
+      function accountName(id) {
+        const a = state.accounts.find(x => x.id === id);
+        return a ? a.name : "Cuenta";
+      }
+
+      function computeModel() {
+        const rate = state.bcvRate > 0 ? state.bcvRate : 1;
+        const today = todayLocalISO();
+
+        const actual = {};
+        state.accounts.forEach(a => { actual[a.id] = round2(a.initialBs); });
+
+        let totalMotoAccrued = 0;
+        let totalMotoSpent = 0;
+        let weekFoodSpent = 0;
+        let todayGross = 0;
+        let todayCost = 0;
+        let todayCount = 0;
+        let weekCount = 0;
+        let weekGross = 0;
+        let weekNet = 0;
+
+        for (const m of state.movements) {
+          if (m.kind === "service") {
+            if (m.accountId in actual) actual[m.accountId] = round2(actual[m.accountId] + m.grossBs);
+            totalMotoAccrued = round2(totalMotoAccrued + m.costBs);
+            if (m.date === today) {
+              todayCount += 1;
+              todayGross = round2(todayGross + m.grossBs);
+              todayCost = round2(todayCost + m.costBs);
+            }
+            if (m.date >= state.weekStart) {
+              weekCount += 1;
+              weekGross = round2(weekGross + m.grossBs);
+              weekNet = round2(weekNet + Math.max(0, m.grossBs - m.costBs));
+            }
+          } else if (m.kind === "income_other") {
+            if (m.accountId in actual) actual[m.accountId] = round2(actual[m.accountId] + m.grossBs);
+          } else if (m.kind === "expense") {
+            if (m.accountId in actual) actual[m.accountId] = round2(actual[m.accountId] - m.grossBs);
+            if (m.category === "moto") totalMotoSpent = round2(totalMotoSpent + m.grossBs);
+            if (m.category === "comida" && m.date >= state.weekStart) {
+              weekFoodSpent = round2(weekFoodSpent + m.grossBs);
+            }
+          } else if (m.kind === "debt_payment") {
+            if (m.accountId in actual) actual[m.accountId] = round2(actual[m.accountId] - m.grossBs);
+          } else if (m.kind === "transfer") {
+            if (m.accountId in actual) actual[m.accountId] = round2(actual[m.accountId] - m.grossBs);
+            if (m.toAccountId in actual) actual[m.toAccountId] = round2(actual[m.toAccountId] + m.grossBs);
+          }
+        }
+
+        const totalActual = round2(Object.values(actual).reduce((s, v) => s + v, 0));
+        const hasNegAccount = Object.values(actual).some(v => v < -0.01);
+        const totalPool = Math.max(0, totalActual);
+
+        // Targets
+        const needMoto = round2(Math.max(0, totalMotoAccrued - totalMotoSpent));
+        const foodGoalBs = round2(state.foodGoalUsd * rate);
+        const needComida = round2(Math.max(0, foodGoalBs - weekFoodSpent));
+
+        const sortedDebts = [...state.debts].sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name));
+        let totalDebtRemUsd = 0;
+        const debtInfo = sortedDebts.map(d => {
+          const totalUsd = round2(d.principalUsd + d.moraUsd);
+          const remUsd = round2(Math.max(0, totalUsd - d.paidUsd));
+          const remBs = round2(remUsd * rate);
+          totalDebtRemUsd = round2(totalDebtRemUsd + remUsd);
+          return { ...d, totalUsd, remUsd, remBs, allocatedBs: 0 };
+        });
+        const needDeudas = round2(totalDebtRemUsd * rate);
+
+        // Exact sequential allocation
+        let pool = totalPool;
+        const allocMoto = round2(Math.min(pool, needMoto));
+        pool = round2(pool - allocMoto);
+
+        const allocComida = round2(Math.min(pool, needComida));
+        pool = round2(pool - allocComida);
+
+        let allocDeudas = 0;
+        for (const di of debtInfo) {
+          const a = round2(Math.min(pool, di.remBs));
+          di.allocatedBs = a;
+          allocDeudas = round2(allocDeudas + a);
+          pool = round2(pool - a);
+        }
+
+        const allocLibre = round2(pool);
+
+        const allocated = {
+          moto: allocMoto,
+          comida: allocComida,
+          deudas: allocDeudas,
+          libre: allocLibre
+        };
+
+        // Target balance per bank account
+        const target = {};
+        state.accounts.forEach(a => { target[a.id] = 0; });
+        ["moto", "comida", "deudas", "libre"].forEach(cat => {
+          const accId = state.categoryMap[cat];
+          if (accId in target) target[accId] = round2(target[accId] + allocated[cat]);
+        });
+
+        // Greedy minimum transfers
+        const senders = [];
+        const receivers = [];
+        const diffs = {};
+        for (const a of state.accounts) {
+          const diff = round2(target[a.id] - actual[a.id]);
+          diffs[a.id] = diff;
+          if (diff < -0.5) senders.push({ id: a.id, name: a.name, amt: -diff });
+          else if (diff > 0.5) receivers.push({ id: a.id, name: a.name, amt: diff });
+        }
+        senders.sort((x, y) => y.amt - x.amt);
+        receivers.sort((x, y) => y.amt - x.amt);
+
+        const transfers = [];
+        let si = 0, ri = 0;
+        while (si < senders.length && ri < receivers.length) {
+          const s = senders[si];
+          const r = receivers[ri];
+          const amt = round2(Math.min(s.amt, r.amt));
+          if (amt > 0.5) {
+            transfers.push({
+              fromId: s.id,
+              toId: r.id,
+              fromName: s.name,
+              toName: r.name,
+              amountBs: amt
+            });
+          }
+          s.amt = round2(s.amt - amt);
+          r.amt = round2(r.amt - amt);
+          if (s.amt <= 0.5) si++;
+          if (r.amt <= 0.5) ri++;
+        }
+
+        const foodCoveredBs = round2(weekFoodSpent + allocComida);
+        const foodPct = foodGoalBs > 0 ? Math.min(100, Math.round((foodCoveredBs / foodGoalBs) * 100)) : 100;
+
+        return {
+          rate,
+          today,
+          actual,
+          target,
+          diffs,
+          totalActual,
+          totalPool,
+          hasNegAccount,
+          needMoto,
+          totalMotoAccrued,
+          totalMotoSpent,
+          foodGoalBs,
+          weekFoodSpent,
+          needComida,
+          foodCoveredBs,
+          foodPct,
+          debtInfo,
+          totalDebtRemUsd,
+          needDeudas,
+          allocated,
+          transfers,
+          todayCount,
+          todayGross,
+          todayCost,
+          todayNet: round2(Math.max(0, todayGross - todayCost)),
+          weekCount,
+          weekGross,
+          weekNet
+        };
+      }
+
+      // Render functions
+      function renderAll() {
+        const m = computeModel();
+        document.getElementById("bcvHeaderBtn").textContent = `BCV ${m.rate.toFixed(2).replace(".", ",")}`;
+        renderHoy(m);
+        renderBancos(m);
+        renderDeudas(m);
+        renderAjustes(m);
+      }
+
+      function renderHoy(m) {
+        // Alerts
+        const alertsEl = document.getElementById("hoyAlerts");
+        let alertsHtml = "";
+        if (m.hasNegAccount) {
+          alertsHtml += `<div class="alert-box alert-err">Una o más cuentas quedaron en saldo negativo. Revisa los movimientos o ajusta el saldo inicial en <strong>Bancos</strong>.</div>`;
+        } else if (m.transfers.length > 0) {
+          alertsHtml += `<div class="alert-box alert-warn" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span>Tienes <strong>${m.transfers.length}</strong> transferencia${m.transfers.length > 1 ? "s" : ""} pendiente${m.transfers.length > 1 ? "s" : ""} para separar tu plata por banco.</span>
+            <button type="button" class="btn btn-sm" id="jumpBancosBtn">Ver</button>
+          </div>`;
+        }
+        alertsEl.innerHTML = alertsHtml;
+        const jb = document.getElementById("jumpBancosBtn");
+        if (jb) jb.addEventListener("click", () => switchTab("bancos"));
+
+        // KPIs
+        document.getElementById("kpiTotalBs").textContent = fmtBs(m.totalActual);
+        document.getElementById("kpiTotalUsd").textContent = `${fmtUsd(m.totalActual / m.rate)} BCV`;
+
+        document.getElementById("kpiTodayNet").textContent = fmtBs(m.todayNet);
+        document.getElementById("kpiTodayMeta").textContent = `${m.todayCount} servicio${m.todayCount === 1 ? "" : "s"} hoy · Bruto ${fmtBs(m.todayGross, 0)}`;
+
+        const foodStillNeeded = round2(Math.max(0, m.foodGoalBs - m.foodCoveredBs));
+        document.getElementById("kpiFoodRem").textContent = foodStillNeeded <= 0.5 ? "¡Lista!" : fmtUsd(foodStillNeeded / m.rate);
+        document.getElementById("kpiFoodRem").className = `kpi-val ${foodStillNeeded <= 0.5 ? "green" : "amber"}`;
+        document.getElementById("kpiFoodSub").textContent = `Cubierto: ${m.foodPct}% · Meta ${fmtUsd(state.foodGoalUsd)}`;
+
+        document.getElementById("kpiDebtRem").textContent = m.totalDebtRemUsd <= 0.01 ? "¡$0,00!" : fmtUsd(m.totalDebtRemUsd);
+        document.getElementById("kpiDebtRem").className = `kpi-val ${m.totalDebtRemUsd <= 0.01 ? "green" : "red"}`;
+        document.getElementById("kpiDebtSub").textContent = `${fmtBs(m.needDeudas, 0)} BCV`;
+
+        // Quick tariffs
+        const tEl = document.getElementById("quickTariffs");
+        tEl.innerHTML = state.tariffs.map(t => `
+          <button type="button" class="tariff-btn" data-tariff-id="${esc(t.id)}">
+            <span class="tariff-name">${esc(t.name)}</span>
+            <span class="tariff-price">${fmtBs(t.priceBs, 0)}</span>
+            <span class="tariff-cost">Moto/insumos: ${fmtBs(t.costBs, 0)}</span>
+          </button>
+        `).join("");
+        tEl.querySelectorAll(".tariff-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const tariff = state.tariffs.find(x => x.id === btn.dataset.tariffId);
+            if (tariff) openServiceModal(tariff);
+          });
+        });
+
+        // Transfer badge
+        const badge = document.getElementById("pendingTransferBadge");
+        badge.textContent = m.transfers.length === 0 ? "Bancos al día" : `${m.transfers.length} mov. pendientes`;
+        badge.className = `badge ${m.transfers.length === 0 ? "badge-green" : "badge-amber"}`;
+
+        // Allocation breakdown
+        const motoPct = m.needMoto > 0 ? Math.min(100, Math.round((m.allocated.moto / m.needMoto) * 100)) : 100;
+        const debtPct = m.needDeudas > 0 ? Math.min(100, Math.round((m.allocated.deudas / m.needDeudas) * 100)) : 100;
+
+        let html = `
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <div><span class="alloc-label">1. Moto e insumos</span><span class="alloc-bank-tag">${esc(accountName(state.categoryMap.moto))}</span></div>
+              <div class="alloc-nums">${fmtBs(m.allocated.moto, 0)} / ${fmtBs(m.needMoto, 0)}</div>
+            </div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:${motoPct}%"></div></div>
+          </div>
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <div><span class="alloc-label">2. Comida semanal</span><span class="alloc-bank-tag">${esc(accountName(state.categoryMap.comida))}</span></div>
+              <div class="alloc-nums">${fmtBs(m.allocated.comida, 0)} / ${fmtBs(m.needComida, 0)}</div>
+            </div>
+            <div class="bar-track"><div class="bar-fill green" style="width:${m.needComida > 0 ? Math.min(100, Math.round((m.allocated.comida / m.needComida) * 100)) : 100}%"></div></div>
+            ${m.weekFoodSpent > 0 ? `<div class="field-hint">Ya gastado en comida esta semana: ${fmtBs(m.weekFoodSpent, 0)} (${fmtUsd(m.weekFoodSpent / m.rate)})</div>` : ""}
+          </div>
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <div><span class="alloc-label">3. Deudas (prioridad)</span><span class="alloc-bank-tag">${esc(accountName(state.categoryMap.deudas))}</span></div>
+              <div class="alloc-nums">${fmtBs(m.allocated.deudas, 0)} / ${fmtBs(m.needDeudas, 0)}</div>
+            </div>
+            <div class="bar-track"><div class="bar-fill red" style="width:${debtPct}%"></div></div>
+            <div class="field-hint">
+              ${m.debtInfo.map(d => `${esc(d.name)}: ${fmtBs(d.allocatedBs, 0)} apartado (${fmtUsd(d.remUsd)} resta)`).join(" · ")}
+            </div>
+          </div>
+          <div class="alloc-item">
+            <div class="alloc-top">
+              <div><span class="alloc-label">4. Reserva / Libre</span><span class="alloc-bank-tag">${esc(accountName(state.categoryMap.libre))}</span></div>
+              <div class="alloc-nums" style="color:var(--green)">${fmtBs(m.allocated.libre, 0)} (${fmtUsd(m.allocated.libre / m.rate)})</div>
+            </div>
+          </div>
+        `;
+        document.getElementById("allocBreakdown").innerHTML = html;
+
+        // Movements list
+        const filtered = state.movements
+          .filter(x => {
+            if (movFilter === "today") return x.date === m.today;
+            if (movFilter === "week") return x.date >= state.weekStart;
+            return true;
+          })
+          .sort((a, b) => b.ts - a.ts);
+
+        const movEl = document.getElementById("movList");
+        if (!filtered.length) {
+          movEl.innerHTML = `<div class="empty-state">No hay movimientos en este filtro todavía.<br/>Toca una tarifa rápida arriba para registrar tu primer corte.</div>`;
+        } else {
+          movEl.innerHTML = filtered.slice(0, 60).map(x => {
+            let amtCls = "pos", amtTxt = `+${fmtBs(x.grossBs, 0)}`, meta = "";
+            if (x.kind === "service") {
+              meta = `${fmtDateShort(x.date)} · ${esc(accountName(x.accountId))} · Costo ${fmtBs(x.costBs, 0)}`;
+            } else if (x.kind === "income_other") {
+              meta = `${fmtDateShort(x.date)} · Ingreso · ${esc(accountName(x.accountId))}`;
+            } else if (x.kind === "expense") {
+              amtCls = "neg";
+              amtTxt = `-${fmtBs(x.grossBs, 0)}`;
+              meta = `${fmtDateShort(x.date)} · Gasto (${catLabel(x.category)}) · ${esc(accountName(x.accountId))}`;
+            } else if (x.kind === "debt_payment") {
+              amtCls = "neg";
+              amtTxt = `-${fmtBs(x.grossBs, 0)}`;
+              meta = `${fmtDateShort(x.date)} · Pago deuda (${fmtUsd(x.usdAmount)}) · ${esc(accountName(x.accountId))}`;
+            } else if (x.kind === "transfer") {
+              amtCls = "neu";
+              amtTxt = `${fmtBs(x.grossBs, 0)}`;
+              meta = `${fmtDateShort(x.date)} · ${esc(accountName(x.accountId))} → ${esc(accountName(x.toAccountId))}`;
+            }
+            if (x.note) meta += ` · ${esc(x.note)}`;
+            return `
+              <div class="mov-item">
+                <div>
+                  <div class="mov-title">${esc(x.title)}</div>
+                  <div class="mov-meta">${meta}</div>
+                </div>
+                <div class="mov-right">
+                  <div class="mov-amt ${amtCls}">${amtTxt}</div>
+                  <button type="button" class="mov-del" data-del-mov="${esc(x.id)}">Eliminar</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          movEl.querySelectorAll("[data-del-mov]").forEach(btn => {
+            btn.addEventListener("click", () => confirmDeleteMovement(btn.dataset.delMov));
+          });
+        }
+      }
+
+      function catLabel(cat) {
+        return { moto: "Moto/insumos", comida: "Comida", deudas: "Deudas", libre: "Libre/Otro" }[cat] || cat;
+      }
+
+      function renderBancos(m) {
+        // Transfers
+        const trEl = document.getElementById("transfersList");
+        if (!m.transfers.length) {
+          trEl.innerHTML = `<div class="alert-box alert-ok" style="margin-bottom:0;">Todo cuadrado. No necesitas mover plata entre bancos ahora mismo.</div>`;
+        } else {
+          trEl.innerHTML = m.transfers.map((tr, idx) => `
+            <div class="transfer-card">
+              <div>
+                <div class="transfer-text">De <strong>${esc(tr.fromName)}</strong> → <strong>${esc(tr.toName)}</strong></div>
+                <div class="transfer-amt">${fmtBs(tr.amountBs)} <span style="font-size:11.5px;font-weight:600;color:var(--muted);">(${fmtUsd(tr.amountBs / m.rate)})</span></div>
+              </div>
+              <button type="button" class="btn btn-green btn-sm" data-confirm-tr="${idx}">Confirmar hecha</button>
+            </div>
+          `).join("");
+          trEl.querySelectorAll("[data-confirm-tr]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const tr = m.transfers[Number(btn.dataset.confirmTr)];
+              if (!tr) return;
+              state.movements.push({
+                id: uid("tr"),
+                ts: Date.now(),
+                date: todayLocalISO(),
+                kind: "transfer",
+                title: "Reparto automático",
+                grossBs: tr.amountBs,
+                costBs: 0,
+                usdAmount: 0,
+                accountId: tr.fromId,
+                toAccountId: tr.toId,
+                category: "libre",
+                debtId: "",
+                note: "Confirmado"
+              });
+              saveState();
+              renderAll();
+              showToast(`Transferencia confirmada: ${fmtBs(tr.amountBs, 0)}`);
+            });
+          });
+        }
+
+        // Banks list
+        const banksEl = document.getElementById("banksList");
+        banksEl.innerHTML = state.accounts.map(a => {
+          const bal = m.actual[a.id];
+          const tgt = m.target[a.id];
+          const diff = m.diffs[a.id];
+          let diffTxt = "Al día", diffCls = "ok";
+          if (diff < -0.5) { diffTxt = `Sacar ${fmtBs(-diff, 0)}`; diffCls = "send"; }
+          else if (diff > 0.5) { diffTxt = `Recibir ${fmtBs(diff, 0)}`; diffCls = "recv"; }
+
+          const cats = ["moto", "comida", "deudas", "libre"]
+            .filter(c => state.categoryMap[c] === a.id)
+            .map(c => catLabel(c));
+
+          return `
+            <div class="bank-card">
+              <div class="bank-top">
+                <div>
+                  <div class="bank-name">${esc(a.name)}</div>
+                  <div class="bank-type">${a.type === "cash" ? "Efectivo / Divisas" : "Banco / Pago Móvil"} · ${cats.length ? cats.join(", ") : "Sin pote asignado"}</div>
+                </div>
+                <div>
+                  <div class="bank-bal ${bal < -0.01 ? "neg" : ""}">${fmtBs(bal)}</div>
+                  <div class="bank-diff ${diffCls}">${diffTxt}</div>
+                </div>
+              </div>
+              <div class="bank-meta">
+                <span>Meta actual: <strong>${fmtBs(tgt, 0)}</strong> (${fmtUsd(tgt / m.rate)})</span>
+                <button type="button" class="btn btn-sm" data-edit-bank="${esc(a.id)}">Editar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        banksEl.querySelectorAll("[data-edit-bank]").forEach(btn => {
+          btn.addEventListener("click", () => openEditBankModal(btn.dataset.editBank));
+        });
+
+        // Category mapping
+        const mapEl = document.getElementById("categoryMapList");
+        const cats = [
+          { key: "moto", label: "1. Moto e insumos" },
+          { key: "comida", label: "2. Comida semanal" },
+          { key: "deudas", label: "3. Deudas (Ubii/Cashea)" },
+          { key: "libre", label: "4. Reserva / Libre" }
+        ];
+        mapEl.innerHTML = cats.map(c => `
+          <div class="map-row">
+            <div class="map-label">${c.label}</div>
+            <select data-cat-map="${c.key}">
+              ${state.accounts.map(a => `<option value="${esc(a.id)}" ${state.categoryMap[c.key] === a.id ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
+            </select>
+          </div>
+        `).join("");
+
+        mapEl.querySelectorAll("[data-cat-map]").forEach(sel => {
+          sel.addEventListener("change", () => {
+            state.categoryMap[sel.dataset.catMap] = sel.value;
+            saveState();
+            renderAll();
+            showToast("Asignación de banco actualizada");
+          });
+        });
+      }
+
+      function renderDeudas(m) {
+        const sumEl = document.getElementById("debtsSummaryLine");
+        sumEl.textContent = `Total pendiente: ${fmtUsd(m.totalDebtRemUsd)} (${fmtBs(m.needDeudas, 0)} BCV)`;
+
+        const dEl = document.getElementById("debtsList");
+        if (!m.debtInfo.length) {
+          dEl.innerHTML = `<div class="empty-state">No hay deudas registradas.</div>`;
+          return;
+        }
+        dEl.innerHTML = m.debtInfo.map(d => {
+          const pct = d.totalUsd > 0 ? Math.min(100, Math.round((d.paidUsd / d.totalUsd) * 100)) : 100;
+          const isPaid = d.remUsd <= 0.01;
+          return `
+            <div class="debt-card ${isPaid ? "paid" : ""}">
+              <div class="debt-head">
+                <div>
+                  <div class="debt-name">${d.priority}. ${esc(d.name)}</div>
+                  <div class="card-sub">${esc(d.note || "Prioridad " + d.priority)}</div>
+                </div>
+                <div class="debt-rem ${isPaid ? "done" : ""}">
+                  ${isPaid ? "PAGADA" : fmtUsd(d.remUsd)}
+                  <div class="card-sub">${isPaid ? "$0,00" : fmtBs(d.remBs, 0)}</div>
+                </div>
+              </div>
+              <div class="bar-track" style="margin-bottom:8px;">
+                <div class="bar-fill ${isPaid ? "green" : "red"}" style="width:${pct}%"></div>
+              </div>
+              <div class="debt-stats">
+                <div><span>Capital + Mora</span><strong>${fmtUsd(d.totalUsd)}</strong></div>
+                <div><span>Pagado</span><strong>${fmtUsd(d.paidUsd)}</strong></div>
+                <div><span>Apartado ya</span><strong>${fmtBs(d.allocatedBs, 0)}</strong></div>
+              </div>
+              <div class="btn-row">
+                ${!isPaid ? `<button type="button" class="btn btn-green btn-sm" data-pay-debt="${esc(d.id)}">Registrar pago</button>` : ""}
+                <button type="button" class="btn btn-sm" data-edit-debt="${esc(d.id)}">Editar / Mora</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        dEl.querySelectorAll("[data-pay-debt]").forEach(btn => {
+          btn.addEventListener("click", () => openDebtPayModal(btn.dataset.payDebt));
+        });
+        dEl.querySelectorAll("[data-edit-debt]").forEach(btn => {
+          btn.addEventListener("click", () => openEditDebtModal(btn.dataset.editDebt));
+        });
+      }
+
+      function renderAjustes() {
+        document.getElementById("setBcv").value = state.bcvRate;
+        document.getElementById("setFood").value = state.foodGoalUsd;
+        document.getElementById("setBcvNote").value = state.bcvNote;
+        document.getElementById("setWeekStart").value = state.weekStart;
+
+        const te = document.getElementById("tariffsEditor");
+        te.innerHTML = state.tariffs.map((t, i) => `
+          <div class="tariff-edit-row" data-trow="${i}">
+            <input type="text" class="t-name" value="${esc(t.name)}" placeholder="Nombre" />
+            <input type="number" class="t-price" step="1" inputmode="decimal" value="${t.priceBs}" placeholder="Precio" />
+            <input type="number" class="t-cost" step="1" inputmode="decimal" value="${t.costBs}" placeholder="Costo" />
+            <button type="button" class="btn btn-danger btn-sm" data-del-tariff="${i}" ${state.tariffs.length <= 1 ? "disabled" : ""}>×</button>
+          </div>
+        `).join("");
+
+        te.querySelectorAll("[data-del-tariff]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (state.tariffs.length <= 1) return;
+            state.tariffs.splice(Number(btn.dataset.delTariff), 1);
+            saveState();
+            renderAll();
+          });
+        });
+
+        const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        const pwaTxt = document.getElementById("pwaInfoText");
+        pwaTxt.innerHTML = `Modo actual: <strong>${isStandalone ? "App instalada (pantalla completa)" : "Navegador web"}</strong><br/>Caché sin conexión: <strong>${esc(swStatusText)}</strong><br/>Tasa guardada: <strong>${esc(state.bcvNote || "Personalizada")}</strong>`;
+      }
+
+      // Navigation
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        const panel = document.getElementById(`tab-${tabName}`);
+        const nav = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+        if (panel) panel.classList.add("active");
+        if (nav) nav.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Modal helpers
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+
+      function openModal(title, html, onMount) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = html;
+        modalBackdrop.classList.add("open");
+        if (onMount) onMount(modalBody);
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+        modalBody.innerHTML = "";
+      }
+
+      document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      function accountOptionsHtml(selectedId) {
+        return state.accounts.map(a => `<option value="${esc(a.id)}" ${a.id === selectedId ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+      }
+
+      // Service Modal
+      function openServiceModal(tariff = null) {
+        const defTitle = tariff ? tariff.name : state.tariffs[0].name;
+        const defPrice = tariff ? tariff.priceBs : state.tariffs[0].priceBs;
+        const defCost = tariff ? tariff.costBs : state.tariffs[0].costBs;
+        const defAcc = state.categoryMap.libre || state.accounts[0].id;
+
+        openModal("Registrar servicio", `
+          <form id="serviceForm">
+            <div class="form-group">
+              <label>Servicio / cliente</label>
+              <input type="text" id="sfTitle" value="${esc(defTitle)}" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Cobrado (Bs.)</label>
+                <input type="number" id="sfPrice" step="0.01" inputmode="decimal" value="${defPrice}" required />
+              </div>
+              <div class="form-group">
+                <label>Moto / insumos (Bs.)</label>
+                <input type="number" id="sfCost" step="0.01" inputmode="decimal" value="${defCost}" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>¿Dónde cayó el pago?</label>
+                <select id="sfAcc">${accountOptionsHtml(defAcc)}</select>
+              </div>
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="sfDate" value="${todayLocalISO()}" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nota (opcional: nombre, zona)</label>
+              <input type="text" id="sfNote" placeholder="Ej: Carlos - Prebo" />
+            </div>
+            <div class="field-hint" id="sfPreview" style="margin-bottom:10px;font-weight:700;color:var(--green);"></div>
+            <button type="submit" class="btn btn-primary btn-block">Guardar servicio</button>
+          </form>
+        `, (root) => {
+          const pIn = root.querySelector("#sfPrice");
+          const cIn = root.querySelector("#sfCost");
+          const prev = root.querySelector("#sfPreview");
+          const updatePrev = () => {
+            const p = num(pIn.value), c = num(cIn.value);
+            const net = Math.max(0, p - c);
+            prev.textContent = `Neto al reparto: ${fmtBs(net)} (${fmtUsd(net / state.bcvRate)} BCV)`;
+          };
+          pIn.addEventListener("input", updatePrev);
+          cIn.addEventListener("input", updatePrev);
+          updatePrev();
+
+          root.querySelector("#serviceForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const grossBs = round2(Math.max(0, num(pIn.value)));
+            const costBs = round2(Math.max(0, num(cIn.value)));
+            if (grossBs <= 0) { showToast("Ingresa un monto mayor a cero"); return; }
+            state.movements.push({
+              id: uid("srv"),
+              ts: Date.now(),
+              date: root.querySelector("#sfDate").value || todayLocalISO(),
+              kind: "service",
+              title: root.querySelector("#sfTitle").value.trim() || "Servicio",
+              grossBs,
+              costBs,
+              usdAmount: 0,
+              accountId: root.querySelector("#sfAcc").value,
+              toAccountId: "",
+              category: "libre",
+              debtId: "",
+              note: root.querySelector("#sfNote").value.trim()
+            });
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(`Servicio guardado (+${fmtBs(grossBs, 0)})`);
+          });
+        });
+      }
+
+      // Expense / Other income Modal
+      function openExpenseModal() {
+        openModal("Registrar gasto o ingreso extra", `
+          <form id="expForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Tipo</label>
+                <select id="efKind">
+                  <option value="expense">Gasto (salida)</option>
+                  <option value="income_other">Otro ingreso</option>
+                </select>
+              </div>
+              <div class="form-group" id="efCatWrap">
+                <label>Categoría</label>
+                <select id="efCat">
+                  <option value="comida">Comida semanal</option>
+                  <option value="moto">Moto e insumos</option>
+                  <option value="libre">Personal / Libre</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Concepto</label>
+              <input type="text" id="efTitle" placeholder="Ej: Gasolina, mercado, cuchillas" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Monto (Bs.)</label>
+                <input type="number" id="efAmt" step="0.01" inputmode="decimal" required />
+              </div>
+              <div class="form-group">
+                <label>Cuenta</label>
+                <select id="efAcc">${accountOptionsHtml(state.categoryMap.comida)}</select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="efDate" value="${todayLocalISO()}" required />
+              </div>
+              <div class="form-group">
+                <label>Nota (opcional)</label>
+                <input type="text" id="efNote" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Guardar movimiento</button>
+          </form>
+        `, (root) => {
+          const kindSel = root.querySelector("#efKind");
+          const catSel = root.querySelector("#efCat");
+          const accSel = root.querySelector("#efAcc");
+          const catWrap = root.querySelector("#efCatWrap");
+
+          kindSel.addEventListener("change", () => {
+            catWrap.style.display = kindSel.value === "expense" ? "block" : "none";
+          });
+          catSel.addEventListener("change", () => {
+            if (state.categoryMap[catSel.value]) accSel.value = state.categoryMap[catSel.value];
+          });
+
+          root.querySelector("#expForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const grossBs = round2(Math.max(0, num(root.querySelector("#efAmt").value)));
+            if (grossBs <= 0) { showToast("Ingresa un monto válido"); return; }
+            state.movements.push({
+              id: uid("mov"),
+              ts: Date.now(),
+              date: root.querySelector("#efDate").value || todayLocalISO(),
+              kind: kindSel.value,
+              title: root.querySelector("#efTitle").value.trim() || "Movimiento",
+              grossBs,
+              costBs: 0,
+              usdAmount: 0,
+              accountId: accSel.value,
+              toAccountId: "",
+              category: kindSel.value === "expense" ? catSel.value : "libre",
+              debtId: "",
+              note: root.querySelector("#efNote").value.trim()
+            });
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(kindSel.value === "expense" ? `Gasto registrado (-${fmtBs(grossBs, 0)})` : `Ingreso registrado (+${fmtBs(grossBs, 0)})`);
+          });
+        });
+      }
+
+      // Transfer Modal
+      function openTransferModal() {
+        openModal("Transferencia entre cuentas", `
+          <form id="trForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Desde (sale)</label>
+                <select id="trFrom">${accountOptionsHtml(state.accounts[0].id)}</select>
+              </div>
+              <div class="form-group">
+                <label>Hacia (entra)</label>
+                <select id="trTo">${accountOptionsHtml(state.accounts[1] ? state.accounts[1].id : state.accounts[0].id)}</select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Monto (Bs.)</label>
+                <input type="number" id="trAmt" step="0.01" inputmode="decimal" required />
+              </div>
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="trDate" value="${todayLocalISO()}" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nota (opcional)</label>
+              <input type="text" id="trNote" placeholder="Ej: Pago móvil" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Registrar transferencia</button>
+          </form>
+        `, (root) => {
+          root.querySelector("#trForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const from = root.querySelector("#trFrom").value;
+            const to = root.querySelector("#trTo").value;
+            const amt = round2(Math.max(0, num(root.querySelector("#trAmt").value)));
+            if (from === to) { showToast("Elige dos cuentas distintas"); return; }
+            if (amt <= 0) { showToast("Ingresa un monto válido"); return; }
+            state.movements.push({
+              id: uid("tr"),
+              ts: Date.now(),
+              date: root.querySelector("#trDate").value || todayLocalISO(),
+              kind: "transfer",
+              title: "Transferencia manual",
+              grossBs: amt,
+              costBs: 0,
+              usdAmount: 0,
+              accountId: from,
+              toAccountId: to,
+              category: "libre",
+              debtId: "",
+              note: root.querySelector("#trNote").value.trim()
+            });
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(`Movimiento guardado (${fmtBs(amt, 0)})`);
+          });
+        });
+      }
+
+      // Debt Payment Modal
+      function openDebtPayModal(preDebtId = "") {
+        const m = computeModel();
+        const unpaid = m.debtInfo.filter(d => d.remUsd > 0.01);
+        if (!unpaid.length) {
+          showToast("No tienes deudas pendientes por pagar");
+          return;
+        }
+        const selected = unpaid.find(d => d.id === preDebtId) || unpaid[0];
+        const suggestedBs = selected.allocatedBs > 0.5 ? selected.allocatedBs : "";
+
+        openModal("Registrar pago a deuda", `
+          <form id="dpForm">
+            <div class="form-group">
+              <label>Deuda</label>
+              <select id="dpDebt">
+                ${unpaid.map(d => `<option value="${esc(d.id)}" ${d.id === selected.id ? "selected" : ""}>${esc(d.name)} (Resta ${fmtUsd(d.remUsd)})</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Monto pagado (Bs.)</label>
+                <input type="number" id="dpBs" step="0.01" inputmode="decimal" value="${suggestedBs}" required />
+              </div>
+              <div class="form-group">
+                <label>Equivalente ($ BCV)</label>
+                <input type="number" id="dpUsd" step="0.01" inputmode="decimal" value="${suggestedBs ? (suggestedBs / m.rate).toFixed(2) : ""}" />
+              </div>
+            </div>
+            <div class="field-hint" style="margin-bottom:10px;">Tasa actual: Bs. ${m.rate.toFixed(2).replace(".", ",")}/USD. Puedes escribir en Bs. o en $.</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Salió del banco</label>
+                <select id="dpAcc">${accountOptionsHtml(state.categoryMap.deudas)}</select>
+              </div>
+              <div class="form-group">
+                <label>Fecha</label>
+                <input type="date" id="dpDate" value="${todayLocalISO()}" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-green btn-block">Aplicar pago</button>
+          </form>
+        `, (root) => {
+          const bsIn = root.querySelector("#dpBs");
+          const usdIn = root.querySelector("#dpUsd");
+          bsIn.addEventListener("input", () => {
+            const v = num(bsIn.value);
+            usdIn.value = v > 0 ? (v / m.rate).toFixed(2) : "";
+          });
+          usdIn.addEventListener("input", () => {
+            const v = num(usdIn.value);
+            bsIn.value = v > 0 ? (v * m.rate).toFixed(2) : "";
+          });
+          root.querySelector("#dpForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const dId = root.querySelector("#dpDebt").value;
+            const debt = state.debts.find(x => x.id === dId);
+            if (!debt) return;
+            const grossBs = round2(Math.max(0, num(bsIn.value)));
+            const usdAmt = round2(Math.max(0, num(usdIn.value) || grossBs / m.rate));
+            if (grossBs <= 0 || usdAmt <= 0) { showToast("Ingresa un monto válido"); return; }
+            debt.paidUsd = round2(debt.paidUsd + usdAmt);
+            state.movements.push({
+              id: uid("dp"),
+              ts: Date.now(),
+              date: root.querySelector("#dpDate").value || todayLocalISO(),
+              kind: "debt_payment",
+              title: `Pago: ${debt.name}`,
+              grossBs,
+              costBs: 0,
+              usdAmount: usdAmt,
+              accountId: root.querySelector("#dpAcc").value,
+              toAccountId: "",
+              category: "deudas",
+              debtId: debt.id,
+              note: ""
+            });
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(`Abonado ${fmtUsd(usdAmt)} a ${debt.name}`);
+          });
+        });
+      }
+
+      // Edit / Add Debt Modal
+      function openEditDebtModal(debtId = null) {
+        const existing = debtId ? state.debts.find(d => d.id === debtId) : null;
+        openModal(existing ? `Editar: ${existing.name}` : "Agregar deuda", `
+          <form id="debtForm">
+            <div class="form-group">
+              <label>Nombre</label>
+              <input type="text" id="dfName" value="${esc(existing ? existing.name : "")}" placeholder="Ej: Ubii App" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Capital ($ BCV)</label>
+                <input type="number" id="dfPrin" step="0.01" inputmode="decimal" value="${existing ? existing.principalUsd : 0}" required />
+              </div>
+              <div class="form-group">
+                <label>Mora / reactivación ($)</label>
+                <input type="number" id="dfMora" step="0.01" inputmode="decimal" value="${existing ? existing.moraUsd : 0}" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Ya pagado ($)</label>
+                <input type="number" id="dfPaid" step="0.01" inputmode="decimal" value="${existing ? existing.paidUsd : 0}" />
+              </div>
+              <div class="form-group">
+                <label>Prioridad (1 = primero)</label>
+                <input type="number" id="dfPrio" min="1" step="1" value="${existing ? existing.priority : (state.debts.length + 1)}" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nota</label>
+              <input type="text" id="dfNote" value="${esc(existing ? existing.note : "")}" />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Guardar</button>
+              ${existing ? `<button type="button" class="btn btn-danger" id="dfDelBtn">Eliminar</button>` : ""}
+            </div>
+          </form>
+        `, (root) => {
+          root.querySelector("#debtForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const payload = {
+              name: root.querySelector("#dfName").value.trim() || "Deuda",
+              principalUsd: round2(Math.max(0, num(root.querySelector("#dfPrin").value))),
+              moraUsd: round2(Math.max(0, num(root.querySelector("#dfMora").value))),
+              paidUsd: round2(Math.max(0, num(root.querySelector("#dfPaid").value))),
+              priority: Math.max(1, parseInt(root.querySelector("#dfPrio").value, 10) || 1),
+              note: root.querySelector("#dfNote").value.trim()
+            };
+            if (existing) Object.assign(existing, payload);
+            else state.debts.push({ id: uid("d"), ...payload });
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? "Deuda actualizada" : "Deuda agregada");
+          });
+          const delBtn = root.querySelector("#dfDelBtn");
+          if (delBtn && existing) {
+            delBtn.addEventListener("click", () => {
+              state.debts = state.debts.filter(d => d.id !== existing.id);
+              saveState();
+              closeModal();
+              renderAll();
+              showToast("Deuda eliminada");
+            });
+          }
+        });
+      }
+
+      // Edit Bank Modal
+      function openEditBankModal(bankId) {
+        const a = state.accounts.find(x => x.id === bankId);
+        if (!a) return;
+        const m = computeModel();
+        const curBal = m.actual[a.id];
+        openModal(`Editar cuenta: ${a.name}`, `
+          <form id="bankForm">
+            <div class="form-group">
+              <label>Nombre del banco / cuenta</label>
+              <input type="text" id="bfName" value="${esc(a.name)}" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Tipo</label>
+                <select id="bfType">
+                  <option value="bank" ${a.type === "bank" ? "selected" : ""}>Banco / Pago Móvil</option>
+                  <option value="cash" ${a.type === "cash" ? "selected" : ""}>Efectivo / Divisas</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Saldo inicial (Bs.)</label>
+                <input type="number" id="bfInit" step="0.01" inputmode="decimal" value="${a.initialBs}" />
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="form-group">
+              <label>Ajuste rápido al saldo real actual (opcional)</label>
+              <input type="number" id="bfSync" step="0.01" inputmode="decimal" placeholder="Actual en app: ${curBal.toFixed(2)}" />
+              <div class="field-hint">Si escribes aquí lo que realmente ves en tu banco, se ajusta automáticamente el saldo inicial.</div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Guardar cuenta</button>
+          </form>
+        `, (root) => {
+          root.querySelector("#bankForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            a.name = root.querySelector("#bfName").value.trim() || a.name;
+            a.type = root.querySelector("#bfType").value === "cash" ? "cash" : "bank";
+            const syncRaw = root.querySelector("#bfSync").value.trim();
+            if (syncRaw !== "") {
+              const targetReal = round2(num(syncRaw));
+              const diff = round2(targetReal - curBal);
+              a.initialBs = round2(a.initialBs + diff);
+            } else {
+              a.initialBs = round2(num(root.querySelector("#bfInit").value));
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            showToast("Cuenta actualizada");
+          });
+        });
+      }
+
+      // Quick BCV Modal
+      function openBcvQuickModal() {
+        openModal("Actualizar tasa BCV", `
+          <form id="bcvQuickForm">
+            <div class="form-group">
+              <label>Tasa del día (Bs. por 1 USD)</label>
+              <input type="number" id="bqRate" step="0.01" inputmode="decimal" value="${state.bcvRate}" required />
+            </div>
+            <div class="form-group">
+              <label>Nota / fecha</label>
+              <input type="text" id="bqNote" value="${esc(state.bcvNote)}" placeholder="Ej: BCV 29/12/2026" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Actualizar y recalcular</button>
+          </form>
+        `, (root) => {
+          root.querySelector("#bcvQuickForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const r = round2(num(root.querySelector("#bqRate").value));
+            if (r <= 0) { showToast("Ingresa una tasa válida"); return; }
+            state.bcvRate = r;
+            state.bcvNote = root.querySelector("#bqNote").value.trim();
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(`Tasa actualizada a Bs. ${r.toFixed(2).replace(".", ",")}`);
+          });
+        });
+      }
+
+      // Delete confirmation modal
+      function confirmDeleteMovement(movId) {
+        const mov = state.movements.find(x => x.id === movId);
+        if (!mov) return;
+        openModal("Eliminar movimiento", `
+          <p style="margin-top:0;font-size:14px;">¿Seguro que quieres borrar <strong>${esc(mov.title)}</strong> (${fmtBs(mov.grossBs, 0)})?</p>
+          ${mov.kind === "debt_payment" ? `<p class="card-sub">También se revertirá el abono de ${fmtUsd(mov.usdAmount)} en la deuda correspondiente.</p>` : ""}
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn" id="cdCancel" style="flex:1;">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="cdConfirm" style="flex:1;">Eliminar</button>
+          </div>
+        `, (root) => {
+          root.querySelector("#cdCancel").addEventListener("click", closeModal);
+          root.querySelector("#cdConfirm").addEventListener("click", () => {
+            if (mov.kind === "debt_payment" && mov.debtId) {
+              const d = state.debts.find(x => x.id === mov.debtId);
+              if (d) d.paidUsd = round2(Math.max(0, d.paidUsd - mov.usdAmount));
+            }
+            state.movements = state.movements.filter(x => x.id !== movId);
+            saveState();
+            closeModal();
+            renderAll();
+            showToast("Movimiento eliminado");
+          });
+        });
+      }
+
+      // Copy helpers
+      async function copyText(text, successMsg = "Copiado al portapapeles") {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast(successMsg);
+            return;
+          }
+        } catch (e) {}
+        // Fallback textarea modal
+        openModal("Copia manual", `
+          <div class="form-group">
+            <label>Selecciona y copia el texto:</label>
+            <textarea readonly id="manualCopyArea">${esc(text)}</textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="manualSelBtn">Seleccionar todo</button>
+        `, (root) => {
+          const ta = root.querySelector("#manualCopyArea");
+          ta.focus(); ta.select();
+          root.querySelector("#manualSelBtn").addEventListener("click", () => {
+            ta.select();
+            try { document.execCommand("copy"); showToast(successMsg); closeModal(); } catch (e) {}
+          });
+        });
+      }
+
+      function buildWhatsAppSummary() {
+        const m = computeModel();
+        const lines = [
+          `📊 *Resumen Barbería y Bancos* (${fmtDateShort(m.today)})`,
+          `Tasa BCV: Bs. ${m.rate.toFixed(2).replace(".", ",")}`,
+          ``,
+          `✂️ Hoy: ${m.todayCount} servicio${m.todayCount === 1 ? "" : "s"} · Bruto ${fmtBs(m.todayGross, 0)} · Neto ${fmtBs(m.todayNet, 0)}`,
+          `💵 Disponible total: ${fmtBs(m.totalActual)} (${fmtUsd(m.totalActual / m.rate)})`,
+          `🍽️ Comida semanal: ${m.foodPct}% cubierto (meta ${fmtUsd(state.foodGoalUsd)})`,
+          `💳 Deudas pendientes: ${fmtUsd(m.totalDebtRemUsd)} (${fmtBs(m.needDeudas, 0)})`
+        ];
+        m.debtInfo.forEach(d => {
+          lines.push(`  • ${d.name}: ${d.remUsd <= 0.01 ? "PAGADA" : fmtUsd(d.remUsd)} (apartado ${fmtBs(d.allocatedBs, 0)})`);
+        });
+        if (m.transfers.length) {
+          lines.push(``, `⇄ *Transferencias pendientes:*`);
+          m.transfers.forEach(t => lines.push(`  • ${t.fromName} → ${t.toName}: ${fmtBs(t.amountBs)}`));
+        }
+        return lines.join("\n");
+      }
+
+      function buildTransfersText() {
+        const m = computeModel();
+        if (!m.transfers.length) return "Todos los bancos están cuadrados. No hay transferencias pendientes.";
+        const lines = [`Transferencias para cuadrar potes (${fmtDateShort(m.today)}):`];
+        m.transfers.forEach((t, i) => {
+          lines.push(`${i + 1}. Pasar ${fmtBs(t.amountBs)} de ${t.fromName} a ${t.toName}`);
+        });
+        return lines.join("\n");
+      }
+
+      // Import / Export JSON
+      function exportJsonFile() {
+        const data = JSON.stringify(state, null, 2);
+        try {
+          const blob = new Blob([data], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `barberia_y_bancos_respaldo_${todayLocalISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Respaldo JSON descargado");
+        } catch (e) {
+          copyText(data, "JSON copiado");
+        }
+      }
+
+      function openImportModal() {
+        openModal("Importar respaldo JSON", `
+          <div class="form-group">
+            <label>Opción 1: Subir archivo .json</label>
+            <button type="button" class="btn btn-block" id="pickJsonBtn">Elegir archivo del teléfono / PC</button>
+          </div>
+          <div class="divider"></div>
+          <div class="form-group">
+            <label>Opción 2: Pegar el texto JSON aquí</label>
+            <textarea id="pasteJsonArea" placeholder='{"version":1,...}'></textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="applyPasteJsonBtn">Cargar JSON pegado</button>
+        `, (root) => {
+          root.querySelector("#pickJsonBtn").addEventListener("click", () => {
+            document.getElementById("importFileInput").click();
+          });
+          root.querySelector("#applyPasteJsonBtn").addEventListener("click", () => {
+            const raw = root.querySelector("#pasteJsonArea").value.trim();
+            if (!raw) { showToast("Pega primero el JSON"); return; }
+            applyImportedJson(raw);
+          });
+        });
+      }
+
+      function applyImportedJson(raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state = sanitizeState(parsed);
+          saveState();
+          closeModal();
+          renderAll();
+          showToast("Respaldo cargado correctamente");
+        } catch (e) {
+          showToast("El archivo o texto no es un JSON válido");
+        }
+      }
+
+      // Toast
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      // Event bindings
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("bcvHeaderBtn").addEventListener("click", openBcvQuickModal);
+
+      document.body.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const act = btn.dataset.action;
+        if (act === "open-service") openServiceModal(null);
+        else if (act === "open-expense") openExpenseModal();
+        else if (act === "open-debt-pay") openDebtPayModal("");
+        else if (act === "open-transfer") openTransferModal();
+        else if (act === "open-add-debt") openEditDebtModal(null);
+      });
+
+      document.querySelectorAll("#movFilters .pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#movFilters .pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          movFilter = btn.dataset.filter;
+          renderHoy(computeModel());
+        });
+      });
+
+      document.getElementById("copySummaryBtn").addEventListener("click", () => copyText(buildWhatsAppSummary(), "Resumen listo para WhatsApp"));
+      document.getElementById("copySummaryBtn2").addEventListener("click", () => copyText(buildWhatsAppSummary(), "Resumen listo para WhatsApp"));
+      document.getElementById("copyTransfersBtn").addEventListener("click", () => copyText(buildTransfersText(), "Transferencias copiadas"));
+
+      document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+        const r = round2(num(document.getElementById("setBcv").value));
+        const f = round2(Math.max(0, num(document.getElementById("setFood").value)));
+        const n = document.getElementById("setBcvNote").value.trim();
+        const ws = document.getElementById("setWeekStart").value;
+        if (r <= 0) { showToast("La tasa BCV debe ser mayor a 0"); return; }
+        state.bcvRate = r;
+        state.foodGoalUsd = f;
+        state.bcvNote = n;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(ws)) state.weekStart = ws;
+        saveState();
+        renderAll();
+        showToast("Ajustes guardados");
+      });
+
+      document.getElementById("newWeekBtn").addEventListener("click", () => {
+        state.weekStart = todayLocalISO();
+        saveState();
+        renderAll();
+        showToast("Nueva semana de comida iniciada hoy");
+      });
+
+      document.getElementById("addTariffBtn").addEventListener("click", () => {
+        state.tariffs.push({ id: uid("t"), name: "Nuevo servicio", priceBs: 9500, costBs: 1000 });
+        saveState();
+        renderAjustes();
+      });
+
+      document.getElementById("saveTariffsBtn").addEventListener("click", () => {
+        const rows = document.querySelectorAll("#tariffsEditor .tariff-edit-row");
+        const next = [];
+        rows.forEach((row, i) => {
+          const id = state.tariffs[i] ? state.tariffs[i].id : uid("t");
+          const name = row.querySelector(".t-name").value.trim() || `Servicio ${i + 1}`;
+          const priceBs = round2(Math.max(0, num(row.querySelector(".t-price").value)));
+          const costBs = round2(Math.max(0, num(row.querySelector(".t-cost").value)));
+          if (priceBs > 0) next.push({ id, name, priceBs, costBs });
+        });
+        if (!next.length) { showToast("Deja al menos una tarifa válida"); return; }
+        state.tariffs = next;
+        saveState();
+        renderAll();
+        showToast("Tarifas guardadas");
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", exportJsonFile);
+      document.getElementById("copyJsonBtn").addEventListener("click", () => copyText(JSON.stringify(state, null, 2), "Respaldo JSON copiado"));
+      document.getElementById("importJsonBtn").addEventListener("click", openImportModal);
+
+      document.getElementById("importFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => applyImportedJson(String(reader.result || ""));
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("resetAllBtn").addEventListener("click", () => {
+        openModal("Reiniciar todos los datos", `
+          <p style="margin-top:0;font-size:14px;">Esto borrará tus movimientos, bancos personalizados y ajustes para volver al inicio limpio (<code>Bs. 0,00</code>, Ubii $50, Cashea $100).</p>
+          <p class="card-sub">Si quieres guardar antes tu historial, usa <strong>Descargar respaldo JSON</strong> primero.</p>
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn" id="raCancel" style="flex:1;">Cancelar</button>
+            <button type="button" class="btn btn-danger" id="raConfirm" style="flex:1;">Sí, reiniciar</button>
+          </div>
+        `, (root) => {
+          root.querySelector("#raCancel").addEventListener("click", closeModal);
+          root.querySelector("#raConfirm").addEventListener("click", () => {
+            state = defaultState();
+            saveState();
+            closeModal();
+            renderAll();
+            showToast("App reiniciada a cero");
+          });
+        });
+      });
+
+      // Connectivity & PWA registration
+      function updateOnlineStatus() {
+        const online = navigator.onLine;
+        const dot = document.getElementById("connDot");
+        const txt = document.getElementById("connText");
+        dot.className = `status-dot ${online ? "" : "offline"}`;
+        txt.textContent = online ? "Listo sin conexión" : "Modo sin conexión";
+      }
+      window.addEventListener("online", updateOnlineStatus);
+      window.addEventListener("offline", updateOnlineStatus);
+      updateOnlineStatus();
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById("installBtn").classList.add("show");
+      });
+
+      document.getElementById("installBtn").addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          showToast("Instalando Barbería y Bancos...");
+        }
+        deferredInstallPrompt = null;
+        document.getElementById("installBtn").classList.remove("show");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        document.getElementById("installBtn").classList.remove("show");
+        showToast("¡App instalada en tu pantalla!");
+        renderAjustes();
+      });
+
+      // Register Service Worker only on valid origins (HTTPS / localhost)
+      const isSwHost = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      if ("serviceWorker" in navigator && isSwHost) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js")
+            .then(() => {
+              swStatusText = "Activo (funciona sin datos)";
+              if (navigator.storage && navigator.storage.persist) {
+                navigator.storage.persist().catch(() => {});
+              }
+              renderAjustes();
+            })
+            .catch(() => {
+              swStatusText = "No se pudo registrar caché";
+              renderAjustes();
+            });
+        });
+      } else if (!isSwHost) {
+        swStatusText = "Requiere subirla por HTTPS para activar modo app";
+      } else {
+        swStatusText = "Este navegador no soporta Service Worker";
+      }
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
