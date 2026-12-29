@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Barbería y Bancos</title>
-  <meta name="description" content="Control diario de cortes, reparto automático por bancos, moto, comida y deudas a tasa BCV." />
+  <meta name="description" content="Control diario de cortes, reparto automático por bancos, moto, comida, deudas y fidelidad 10/10 a tasa BCV." />
   <meta name="theme-color" content="#0f2942" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -357,6 +357,7 @@
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-amber { background: #d49a2a; color: #fff; border-color: #d49a2a; }
     .btn-danger { background: var(--red-bg); color: var(--red); border-color: #f3c4c4; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
@@ -477,6 +478,76 @@
     .debt-stats div span { display: block; color: var(--muted); font-size: 10.5px; }
     .debt-stats div strong { color: var(--navy); font-size: 12.5px; }
 
+    /* Fidelidad */
+    .loy-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+    .loy-card.reward-ready {
+      background: var(--green-bg);
+      border-color: #8dd3bc;
+    }
+    .loy-card.inactive-warn {
+      border-left: 4px solid #d49a2a;
+    }
+    .loy-card.inactive-late {
+      border-left: 4px solid var(--red);
+    }
+    .loy-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .loy-name { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .loy-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .loy-counters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0;
+    }
+    .loy-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .loy-box-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--navy);
+    }
+    .loy-reward-banner {
+      background: #0d7a5f;
+      color: #fff;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .loy-ref-list {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .loy-ref-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 4px 0;
+    }
+
     .form-group { margin-bottom: 11px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     label {
@@ -533,23 +604,23 @@
       z-index: 40;
       background: #fff;
       border-top: 1px solid var(--border);
-      padding: 6px 6px calc(6px + var(--safe-bottom));
+      padding: 6px 4px calc(6px + var(--safe-bottom));
       box-shadow: 0 -2px 12px rgba(15, 41, 66, 0.08);
     }
     .nav-inner {
       max-width: 720px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
     }
     .nav-btn {
       background: none;
       border: none;
       border-radius: 10px;
-      padding: 6px 4px;
+      padding: 6px 2px;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
@@ -557,7 +628,7 @@
       gap: 2px;
       cursor: pointer;
     }
-    .nav-btn .ico { font-size: 19px; line-height: 1.1; }
+    .nav-btn .ico { font-size: 18px; line-height: 1.1; }
     .nav-btn.active { color: var(--navy); background: #edf2f8; }
 
     /* Inline Modal */
@@ -931,7 +1002,35 @@
       </div>
     </section>
 
-    <!-- TAB 3: DEUDAS -->
+    <!-- TAB 3: FIDELIDAD 10/10 -->
+    <section class="tab-panel" id="tab-fidelidad">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Fidelidad 10/10</h2>
+            <div class="card-sub" id="loySummaryLine">Regla: 10 cortes = Corte gratis · 10+10 = Combo gratis</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-add-loyalty">+ Cliente</button>
+        </div>
+        <div class="filter-pills" id="loyFilters">
+          <button type="button" class="pill-btn active" data-lfilter="all">Todos</button>
+          <button type="button" class="pill-btn" data-lfilter="reward">Por canjear</button>
+          <button type="button" class="pill-btn" data-lfilter="inactive">+25 días</button>
+        </div>
+        <div id="loyaltyList"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:6px;">Reglas del programa</h2>
+        <div class="card-sub">
+          • <strong>10 cortes + 10 barbas:</strong> el premio #10 es Corte + Barba gratis.<br/>
+          • <strong>Visitas intercaladas:</strong> al llegar a 10 cortes, el corte clásico es gratis y la barba se cobra aparte.<br/>
+          • <strong>Referidos (+1 sello):</strong> se suma al cliente referente solo después de que el amigo pague su primer corte.<br/>
+          • <strong>Retención:</strong> alerta automática a partir de los 25 días sin cortarse.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DEUDAS -->
     <section class="tab-panel" id="tab-deudas">
       <div class="card">
         <div class="card-header">
@@ -954,7 +1053,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: AJUSTES -->
+    <!-- TAB 5: AJUSTES -->
     <section class="tab-panel" id="tab-ajustes">
       <div class="card">
         <h2 class="card-title" style="margin-bottom:10px;">Tasa BCV y meta semanal</h2>
@@ -1026,6 +1125,9 @@
       <button type="button" class="nav-btn" data-tab="bancos">
         <span class="ico">🏦</span><span>Bancos</span>
       </button>
+      <button type="button" class="nav-btn" data-tab="fidelidad">
+        <span class="ico">⭐</span><span>Fidelidad</span>
+      </button>
       <button type="button" class="nav-btn" data-tab="deudas">
         <span class="ico">💳</span><span>Deudas</span>
       </button>
@@ -1064,7 +1166,7 @@
 
       function mondayOfCurrentWeekISO() {
         const d = new Date();
-        const day = d.getDay(); // 0=Sun..6=Sat
+        const day = d.getDay();
         const diff = day === 0 ? -6 : 1 - day;
         d.setDate(d.getDate() + diff);
         const y = d.getFullYear();
@@ -1083,6 +1185,15 @@
         return `${yy}-${mm}-${dd}`;
       }
 
+      function daysSinceISO(iso) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return 0;
+        const [y, m, d] = iso.split("-").map(Number);
+        const [ty, tm, td] = todayLocalISO().split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const now = new Date(ty, tm - 1, td);
+        return Math.max(0, Math.floor((now - dt) / 86400000));
+      }
+
       function friendlyDateLabel(iso) {
         const today = todayLocalISO();
         if (iso === today) return "Hoy";
@@ -1097,7 +1208,7 @@
 
       function defaultState() {
         return {
-          version: 2,
+          version: 3,
           bcvRate: 949.22,
           bcvNote: "Ref. BCV lun 28/12/2026",
           foodGoalUsd: 20,
@@ -1126,7 +1237,8 @@
             { id: "d2", name: "Cashea (Nivel 1)", principalUsd: 100, moraUsd: 0, paidUsd: 0, priority: 2, note: "Edita mora si aplica ($4/cuota)" }
           ],
           movements: [],
-          appointments: []
+          appointments: [],
+          loyaltyClients: []
         };
       }
 
@@ -1145,7 +1257,7 @@
         const def = defaultState();
         if (!s || typeof s !== "object") return def;
         const out = {
-          version: 2,
+          version: 3,
           bcvRate: Number(s.bcvRate) > 0 ? Number(s.bcvRate) : def.bcvRate,
           bcvNote: typeof s.bcvNote === "string" ? s.bcvNote : def.bcvNote,
           foodGoalUsd: Number(s.foodGoalUsd) >= 0 ? Number(s.foodGoalUsd) : def.foodGoalUsd,
@@ -1199,6 +1311,22 @@
             costBs: round2(Math.max(0, num(a.costBs))),
             status: a.status === "unpaid" ? "unpaid" : "scheduled",
             note: String(a.note || "").trim()
+          })) : [],
+          loyaltyClients: Array.isArray(s.loyaltyClients) ? s.loyaltyClients.filter(c => c && typeof c === "object").map(c => ({
+            id: String(c.id || uid("lc")),
+            name: String(c.name || "Cliente").trim() || "Cliente",
+            phone: String(c.phone || "").trim(),
+            cuts: Math.max(0, parseInt(c.cuts, 10) || 0),
+            beards: Math.max(0, parseInt(c.beards, 10) || 0),
+            redeemed: Math.max(0, parseInt(c.redeemed, 10) || 0),
+            lastVisit: /^\d{4}-\d{2}-\d{2}$/.test(c.lastVisit || "") ? c.lastVisit : todayLocalISO(),
+            note: String(c.note || "").trim(),
+            referrals: Array.isArray(c.referrals) ? c.referrals.filter(r => r && typeof r === "object").map(r => ({
+              id: String(r.id || uid("ref")),
+              name: String(r.name || "Amigo").trim() || "Amigo",
+              paid: Boolean(r.paid),
+              date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? r.date : todayLocalISO()
+            })) : []
           })) : []
         };
         const accIds = new Set(out.accounts.map(a => a.id));
@@ -1264,6 +1392,7 @@
       let state = loadState();
       let movFilter = "today";
       let agendaFilter = "all";
+      let loyFilter = "all";
       let deferredInstallPrompt = null;
       let swStatusText = "Sin verificar";
 
@@ -1323,7 +1452,6 @@
         const hasNegAccount = Object.values(actual).some(v => v < -0.01);
         const totalPool = Math.max(0, totalActual);
 
-        // Targets
         const needMoto = round2(Math.max(0, totalMotoAccrued - totalMotoSpent));
         const foodGoalBs = round2(state.foodGoalUsd * rate);
         const needComida = round2(Math.max(0, foodGoalBs - weekFoodSpent));
@@ -1339,7 +1467,6 @@
         });
         const needDeudas = round2(totalDebtRemUsd * rate);
 
-        // Exact sequential allocation
         let pool = totalPool;
         const allocMoto = round2(Math.min(pool, needMoto));
         pool = round2(pool - allocMoto);
@@ -1356,15 +1483,8 @@
         }
 
         const allocLibre = round2(pool);
+        const allocated = { moto: allocMoto, comida: allocComida, deudas: allocDeudas, libre: allocLibre };
 
-        const allocated = {
-          moto: allocMoto,
-          comida: allocComida,
-          deudas: allocDeudas,
-          libre: allocLibre
-        };
-
-        // Target balance per bank account
         const target = {};
         state.accounts.forEach(a => { target[a.id] = 0; });
         ["moto", "comida", "deudas", "libre"].forEach(cat => {
@@ -1372,7 +1492,6 @@
           if (accId in target) target[accId] = round2(target[accId] + allocated[cat]);
         });
 
-        // Greedy minimum transfers
         const senders = [];
         const receivers = [];
         const diffs = {};
@@ -1392,13 +1511,7 @@
           const r = receivers[ri];
           const amt = round2(Math.min(s.amt, r.amt));
           if (amt > 0.5) {
-            transfers.push({
-              fromId: s.id,
-              toId: r.id,
-              fromName: s.name,
-              toName: r.name,
-              amountBs: amt
-            });
+            transfers.push({ fromId: s.id, toId: r.id, fromName: s.name, toName: r.name, amountBs: amt });
           }
           s.amt = round2(s.amt - amt);
           r.amt = round2(r.amt - amt);
@@ -1409,12 +1522,7 @@
         const foodCoveredBs = round2(weekFoodSpent + allocComida);
         const foodPct = foodGoalBs > 0 ? Math.min(100, Math.round((foodCoveredBs / foodGoalBs) * 100)) : 100;
 
-        // Appointments projection (strictly separated from real bank balances)
-        let apGrossBs = 0;
-        let apCostBs = 0;
-        let apNetBs = 0;
-        let apScheduledCount = 0;
-        let apUnpaidCount = 0;
+        let apGrossBs = 0, apCostBs = 0, apNetBs = 0, apScheduledCount = 0, apUnpaidCount = 0;
         for (const ap of state.appointments) {
           apGrossBs = round2(apGrossBs + ap.priceBs);
           apCostBs = round2(apCostBs + ap.costBs);
@@ -1430,41 +1538,15 @@
         });
 
         return {
-          rate,
-          today,
-          apGrossBs,
-          apCostBs,
-          apNetBs,
-          apScheduledCount,
-          apUnpaidCount,
-          apTotalCount: state.appointments.length,
-          sortedAppointments,
-          actual,
-          target,
-          diffs,
-          totalActual,
-          totalPool,
-          hasNegAccount,
-          needMoto,
-          totalMotoAccrued,
-          totalMotoSpent,
-          foodGoalBs,
-          weekFoodSpent,
-          needComida,
-          foodCoveredBs,
-          foodPct,
-          debtInfo,
-          totalDebtRemUsd,
-          needDeudas,
-          allocated,
-          transfers,
-          todayCount,
-          todayGross,
-          todayCost,
-          todayNet: round2(Math.max(0, todayGross - todayCost)),
-          weekCount,
-          weekGross,
-          weekNet
+          rate, today,
+          apGrossBs, apCostBs, apNetBs, apScheduledCount, apUnpaidCount, apTotalCount: state.appointments.length, sortedAppointments,
+          actual, target, diffs, totalActual, totalPool, hasNegAccount,
+          needMoto, totalMotoAccrued, totalMotoSpent,
+          foodGoalBs, weekFoodSpent, needComida, foodCoveredBs, foodPct,
+          debtInfo, totalDebtRemUsd, needDeudas,
+          allocated, transfers,
+          todayCount, todayGross, todayCost, todayNet: round2(Math.max(0, todayGross - todayCost)),
+          weekCount, weekGross, weekNet
         };
       }
 
@@ -1474,12 +1556,12 @@
         document.getElementById("bcvHeaderBtn").textContent = `BCV ${m.rate.toFixed(2).replace(".", ",")}`;
         renderHoy(m);
         renderBancos(m);
+        renderFidelidad();
         renderDeudas(m);
         renderAjustes(m);
       }
 
       function renderHoy(m) {
-        // Alerts
         const alertsEl = document.getElementById("hoyAlerts");
         let alertsHtml = "";
         if (m.hasNegAccount) {
@@ -1494,7 +1576,6 @@
         const jb = document.getElementById("jumpBancosBtn");
         if (jb) jb.addEventListener("click", () => switchTab("bancos"));
 
-        // KPIs
         document.getElementById("kpiTotalBs").textContent = fmtBs(m.totalActual);
         document.getElementById("kpiTotalUsd").textContent = `${fmtUsd(m.totalActual / m.rate)} BCV`;
 
@@ -1511,7 +1592,6 @@
         document.getElementById("kpiDebtRem").className = `kpi-val ${m.totalDebtRemUsd <= 0.01 ? "green" : "red"}`;
         document.getElementById("kpiDebtSub").textContent = `${fmtBs(m.needDeudas, 0)} BCV`;
 
-        // Quick tariffs
         const tEl = document.getElementById("quickTariffs");
         tEl.innerHTML = state.tariffs.map(t => `
           <button type="button" class="tariff-btn" data-tariff-id="${esc(t.id)}">
@@ -1527,19 +1607,16 @@
           });
         });
 
-        // Agenda / Por cobrar (no toca bancos reales)
         renderAgenda(m);
 
-        // Transfer badge
         const badge = document.getElementById("pendingTransferBadge");
         badge.textContent = m.transfers.length === 0 ? "Bancos al día" : `${m.transfers.length} mov. pendientes`;
         badge.className = `badge ${m.transfers.length === 0 ? "badge-green" : "badge-amber"}`;
 
-        // Allocation breakdown
         const motoPct = m.needMoto > 0 ? Math.min(100, Math.round((m.allocated.moto / m.needMoto) * 100)) : 100;
         const debtPct = m.needDeudas > 0 ? Math.min(100, Math.round((m.allocated.deudas / m.needDeudas) * 100)) : 100;
 
-        let html = `
+        document.getElementById("allocBreakdown").innerHTML = `
           <div class="alloc-item">
             <div class="alloc-top">
               <div><span class="alloc-label">1. Moto e insumos</span><span class="alloc-bank-tag">${esc(accountName(state.categoryMap.moto))}</span></div>
@@ -1572,9 +1649,7 @@
             </div>
           </div>
         `;
-        document.getElementById("allocBreakdown").innerHTML = html;
 
-        // Movements list
         const filtered = state.movements
           .filter(x => {
             if (movFilter === "today") return x.date === m.today;
@@ -1649,7 +1724,6 @@
           b.classList.toggle("active", b.dataset.afilter === agendaFilter);
         });
 
-        // Projection text against remaining food & first unpaid debt
         const foodStillRem = round2(Math.max(0, m.needComida - m.allocated.comida));
         let projLine = "";
         if (foodStillRem > 0.5) {
@@ -1763,7 +1837,6 @@
       }
 
       function renderBancos(m) {
-        // Transfers
         const trEl = document.getElementById("transfersList");
         if (!m.transfers.length) {
           trEl.innerHTML = `<div class="alert-box alert-ok" style="margin-bottom:0;">Todo cuadrado. No necesitas mover plata entre bancos ahora mismo.</div>`;
@@ -1803,7 +1876,6 @@
           });
         }
 
-        // Banks list
         const banksEl = document.getElementById("banksList");
         banksEl.innerHTML = state.accounts.map(a => {
           const bal = m.actual[a.id];
@@ -1841,7 +1913,6 @@
           btn.addEventListener("click", () => openEditBankModal(btn.dataset.editBank));
         });
 
-        // Category mapping
         const mapEl = document.getElementById("categoryMapList");
         const cats = [
           { key: "moto", label: "1. Moto e insumos" },
@@ -1864,6 +1935,293 @@
             saveState();
             renderAll();
             showToast("Asignación de banco actualizada");
+          });
+        });
+      }
+
+      // Render Fidelidad 10/10
+      function renderFidelidad() {
+        const listEl = document.getElementById("loyaltyList");
+        const filtersEl = document.getElementById("loyFilters");
+        filtersEl.querySelectorAll(".pill-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.lfilter === loyFilter);
+        });
+
+        if (!state.loyaltyClients.length) {
+          listEl.innerHTML = `<div class="empty-state">Aún no tienes clientes en Fidelidad.<br/>Toca <strong>+ Cliente</strong> para empezar a sumar sellos de corte y barba.</div>`;
+          return;
+        }
+
+        const enriched = state.loyaltyClients.map(c => {
+          const days = daysSinceISO(c.lastVisit);
+          const hasComboReward = c.cuts >= 10 && c.beards >= 10;
+          const hasCutReward = c.cuts >= 10 && c.beards < 10;
+          const isInactive = days >= 25;
+          return { ...c, days, hasComboReward, hasCutReward, hasReward: hasComboReward || hasCutReward, isInactive };
+        }).sort((a, b) => {
+          if (a.hasReward !== b.hasReward) return a.hasReward ? -1 : 1;
+          if (a.isInactive !== b.isInactive) return a.isInactive ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        });
+
+        const visible = enriched.filter(c => {
+          if (loyFilter === "reward") return c.hasReward;
+          if (loyFilter === "inactive") return c.isInactive;
+          return true;
+        });
+
+        if (!visible.length) {
+          listEl.innerHTML = `<div class="empty-state">No hay clientes en este filtro.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = visible.map(c => {
+          const cutPct = Math.min(100, Math.round((c.cuts / 10) * 100));
+          const beardPct = Math.min(100, Math.round((c.beards / 10) * 100));
+          const inactiveBadge = c.days >= 30
+            ? `<span class="badge badge-red">${c.days} días sin venir</span>`
+            : c.days >= 25
+              ? `<span class="badge badge-amber">${c.days} días</span>`
+              : `<span class="badge badge-blue">Hace ${c.days} día${c.days === 1 ? "" : "s"}</span>`;
+          const cardCls = c.hasReward ? "reward-ready" : (c.days >= 30 ? "inactive-late" : (c.days >= 25 ? "inactive-warn" : ""));
+
+          const pendingRefs = c.referrals.filter(r => !r.paid);
+
+          return `
+            <div class="loy-card ${cardCls}">
+              <div class="loy-head">
+                <div>
+                  <div class="loy-name">${esc(c.name)}</div>
+                  <div class="loy-meta">Último corte: ${fmtDateShort(c.lastVisit)} ${c.phone ? "· " + esc(c.phone) : ""} ${c.redeemed ? "· " + c.redeemed + " canjeado" + (c.redeemed > 1 ? "s" : "") : ""}</div>
+                </div>
+                <div>${inactiveBadge}</div>
+              </div>
+
+              ${c.hasComboReward ? `<div class="loy-reward-banner">🎉 ¡Premio listo! Corte + Barba GRATIS (10/10)</div>` : ""}
+              ${c.hasCutReward ? `<div class="loy-reward-banner">🎉 ¡Premio listo! Corte clásico GRATIS (Barba se cobra aparte)</div>` : ""}
+
+              <div class="loy-counters">
+                <div class="loy-box">
+                  <div class="loy-box-top"><span>✂️ Cortes</span><span>${c.cuts}/10</span></div>
+                  <div class="bar-track"><div class="bar-fill ${c.cuts >= 10 ? "green" : "blue"}" style="width:${cutPct}%"></div></div>
+                </div>
+                <div class="loy-box">
+                  <div class="loy-box-top"><span>🧔 Barbas</span><span>${c.beards}/10</span></div>
+                  <div class="bar-track"><div class="bar-fill ${c.beards >= 10 ? "green" : "amber"}" style="width:${beardPct}%"></div></div>
+                </div>
+              </div>
+
+              <div class="btn-row" style="margin-top:8px;">
+                <button type="button" class="btn btn-primary btn-sm" data-loy-cut="${esc(c.id)}">+1 Corte</button>
+                <button type="button" class="btn btn-sm" data-loy-beard="${esc(c.id)}">+1 Barba</button>
+                <button type="button" class="btn btn-sm" data-loy-combo="${esc(c.id)}">+1 Combo</button>
+                ${c.hasReward ? `<button type="button" class="btn btn-green btn-sm" data-loy-redeem="${esc(c.id)}">Canjear</button>` : ""}
+              </div>
+
+              <div class="btn-row" style="margin-top:6px;">
+                <button type="button" class="btn btn-sm" data-loy-wa="${esc(c.id)}">WhatsApp</button>
+                <button type="button" class="btn btn-sm" data-loy-ref="${esc(c.id)}">+ Referido</button>
+                <button type="button" class="btn btn-sm" data-loy-edit="${esc(c.id)}">Editar</button>
+              </div>
+
+              ${pendingRefs.length ? `
+                <div class="loy-ref-list">
+                  <div class="field-hint" style="font-weight:700;margin-bottom:3px;">Referidos pendientes de pago:</div>
+                  ${pendingRefs.map(r => `
+                    <div class="loy-ref-item">
+                      <span>👤 ${esc(r.name)} (${fmtDateShort(r.date)})</span>
+                      <button type="button" class="btn btn-green btn-sm" data-loy-confirm-ref="${esc(c.id)}|${esc(r.id)}">Confirmar pago (+1)</button>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-loy-cut]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const c = state.loyaltyClients.find(x => x.id === btn.dataset.loyCut);
+            if (!c) return;
+            c.cuts += 1;
+            c.lastVisit = todayLocalISO();
+            saveState(); renderFidelidad(); showToast(`${c.name}: ${c.cuts}/10 cortes`);
+          });
+        });
+        listEl.querySelectorAll("[data-loy-beard]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const c = state.loyaltyClients.find(x => x.id === btn.dataset.loyBeard);
+            if (!c) return;
+            c.beards += 1;
+            c.lastVisit = todayLocalISO();
+            saveState(); renderFidelidad(); showToast(`${c.name}: ${c.beards}/10 barbas`);
+          });
+        });
+        listEl.querySelectorAll("[data-loy-combo]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const c = state.loyaltyClients.find(x => x.id === btn.dataset.loyCombo);
+            if (!c) return;
+            c.cuts += 1;
+            c.beards += 1;
+            c.lastVisit = todayLocalISO();
+            saveState(); renderFidelidad(); showToast(`${c.name}: ${c.cuts}/10 cortes · ${c.beards}/10 barbas`);
+          });
+        });
+        listEl.querySelectorAll("[data-loy-redeem]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const c = state.loyaltyClients.find(x => x.id === btn.dataset.loyRedeem);
+            if (!c) return;
+            const isCombo = c.cuts >= 10 && c.beards >= 10;
+            openModal(`Canjear premio: ${c.name}`, `
+              <p style="margin-top:0;font-size:14px;">
+                ${isCombo
+                  ? `Se canjeará un <strong>Combo gratis (Corte + Barba)</strong>. Se descontarán 10 cortes y 10 barbas.`
+                  : `Se canjeará un <strong>Corte clásico gratis</strong>. Se descontarán 10 cortes (las barbas se mantienen en ${c.beards}/10 y la barba de hoy se cobra aparte).`}
+              </p>
+              <div class="btn-row" style="margin-top:12px;">
+                <button type="button" class="btn" id="rdCancel" style="flex:1;">Cancelar</button>
+                <button type="button" class="btn btn-green" id="rdConfirm" style="flex:1;">Confirmar canje</button>
+              </div>
+            `, (root) => {
+              root.querySelector("#rdCancel").addEventListener("click", closeModal);
+              root.querySelector("#rdConfirm").addEventListener("click", () => {
+                c.cuts = Math.max(0, c.cuts - 10);
+                if (isCombo) c.beards = Math.max(0, c.beards - 10);
+                c.redeemed += 1;
+                c.lastVisit = todayLocalISO();
+                saveState(); closeModal(); renderFidelidad();
+                showToast(`Premio canjeado para ${c.name}`);
+              });
+            });
+          });
+        });
+        listEl.querySelectorAll("[data-loy-wa]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const c = state.loyaltyClients.find(x => x.id === btn.dataset.loyWa);
+            if (!c) return;
+            const days = daysSinceISO(c.lastVisit);
+            const msg = days >= 25
+              ? `¡Qué más, ${c.name}! Ya tienes ${days} días desde tu último corte. Te recuerdo que en tu tarjeta de fidelidad llevas ${c.cuts}/10 cortes y ${c.beards}/10 barbas. Cuando quieras te agendo un espacio en la ruta.`
+              : `Listo, ${c.name}. Ya llevas ${c.cuts}/10 cortes y ${c.beards}/10 barbas en tu tarjeta de fidelidad. Al llegar a 10 cortes el corte va por la casa (si tienes 10 y 10, es combo gratis). Y si me refieres a un amigo que pague su primer corte, te sumo +1 sello extra.`;
+            const digits = (c.phone || "").replace(/\D/g, "");
+            if (digits.length >= 10) {
+              const intl = digits.startsWith("0") ? "58" + digits.slice(1) : digits;
+              window.open(`https://wa.me/${intl}?text=${encodeURIComponent(msg)}`, "_blank");
+            } else {
+              copyText(msg, "Mensaje de WhatsApp copiado");
+            }
+          });
+        });
+        listEl.querySelectorAll("[data-loy-ref]").forEach(btn => {
+          btn.addEventListener("click", () => openAddReferralModal(btn.dataset.loyRef));
+        });
+        listEl.querySelectorAll("[data-loy-confirm-ref]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const [cId, rId] = btn.dataset.loyConfirmRef.split("|");
+            const c = state.loyaltyClients.find(x => x.id === cId);
+            if (!c) return;
+            const ref = c.referrals.find(r => r.id === rId);
+            if (!ref || ref.paid) return;
+            ref.paid = true;
+            c.cuts += 1;
+            saveState(); renderFidelidad();
+            showToast(`¡Pago confirmado! +1 sello para ${c.name} (${c.cuts}/10)`);
+          });
+        });
+        listEl.querySelectorAll("[data-loy-edit]").forEach(btn => {
+          btn.addEventListener("click", () => openLoyaltyClientModal(btn.dataset.loyEdit));
+        });
+      }
+
+      function openLoyaltyClientModal(clientId = null) {
+        const existing = clientId ? state.loyaltyClients.find(x => x.id === clientId) : null;
+        openModal(existing ? `Editar: ${existing.name}` : "Nuevo cliente de fidelidad", `
+          <form id="lcForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nombre</label>
+                <input type="text" id="lcName" value="${esc(existing ? existing.name : "")}" placeholder="Ej: Carlos Pérez" required />
+              </div>
+              <div class="form-group">
+                <label>WhatsApp (opcional)</label>
+                <input type="tel" id="lcPhone" value="${esc(existing ? existing.phone : "")}" placeholder="0424..." />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Cortes (0-10)</label>
+                <input type="number" id="lcCuts" min="0" step="1" value="${existing ? existing.cuts : 0}" required />
+              </div>
+              <div class="form-group">
+                <label>Barbas (0-10)</label>
+                <input type="number" id="lcBeards" min="0" step="1" value="${existing ? existing.beards : 0}" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Última visita</label>
+                <input type="date" id="lcLast" value="${existing ? existing.lastVisit : todayLocalISO()}" required />
+              </div>
+              <div class="form-group">
+                <label>Nota (opcional)</label>
+                <input type="text" id="lcNote" value="${esc(existing ? existing.note : "")}" placeholder="Ej: Prebo" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" style="flex:1;">Guardar</button>
+              ${existing ? `<button type="button" class="btn btn-danger" id="lcDelBtn">Eliminar</button>` : ""}
+            </div>
+          </form>
+        `, (root) => {
+          root.querySelector("#lcForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const payload = {
+              name: root.querySelector("#lcName").value.trim() || "Cliente",
+              phone: root.querySelector("#lcPhone").value.trim(),
+              cuts: Math.max(0, parseInt(root.querySelector("#lcCuts").value, 10) || 0),
+              beards: Math.max(0, parseInt(root.querySelector("#lcBeards").value, 10) || 0),
+              lastVisit: root.querySelector("#lcLast").value || todayLocalISO(),
+              note: root.querySelector("#lcNote").value.trim()
+            };
+            if (existing) Object.assign(existing, payload);
+            else state.loyaltyClients.push({ id: uid("lc"), redeemed: 0, referrals: [], ...payload });
+            saveState(); closeModal(); renderFidelidad();
+            showToast(existing ? "Cliente actualizado" : "Cliente agregado a fidelidad");
+          });
+          const delBtn = root.querySelector("#lcDelBtn");
+          if (delBtn && existing) {
+            delBtn.addEventListener("click", () => {
+              state.loyaltyClients = state.loyaltyClients.filter(x => x.id !== existing.id);
+              saveState(); closeModal(); renderFidelidad();
+              showToast("Cliente eliminado");
+            });
+          }
+        });
+      }
+
+      function openAddReferralModal(clientId) {
+        const c = state.loyaltyClients.find(x => x.id === clientId);
+        if (!c) return;
+        openModal(`Referido de ${c.name}`, `
+          <form id="refForm">
+            <div class="form-group">
+              <label>Nombre del amigo referido</label>
+              <input type="text" id="rfName" placeholder="Ej: Luis" required />
+            </div>
+            <div class="field-hint" style="margin-bottom:10px;">Se guarda como <strong>pendiente</strong>. El +1 sello de corte se sumará a ${esc(c.name)} solo cuando confirmes que su amigo pagó el primer corte.</div>
+            <button type="submit" class="btn btn-primary btn-block">Guardar referido pendiente</button>
+          </form>
+        `, (root) => {
+          root.querySelector("#refForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            c.referrals.push({
+              id: uid("ref"),
+              name: root.querySelector("#rfName").value.trim() || "Amigo",
+              paid: false,
+              date: todayLocalISO()
+            });
+            saveState(); closeModal(); renderFidelidad();
+            showToast("Referido guardado como pendiente");
           });
         });
       }
@@ -1942,8 +2300,7 @@
         });
 
         const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-        const pwaTxt = document.getElementById("pwaInfoText");
-        pwaTxt.innerHTML = `Versión: <strong>v2 (con Agenda / Por cobrar)</strong><br/>Modo actual: <strong>${isStandalone ? "App instalada (pantalla completa)" : "Navegador web"}</strong><br/>Caché sin conexión: <strong>${esc(swStatusText)}</strong><br/>Tasa guardada: <strong>${esc(state.bcvNote || "Personalizada")}</strong>`;
+        document.getElementById("pwaInfoText").innerHTML = `Versión: <strong>v3 (con Agenda + Fidelidad 10/10)</strong><br/>Modo actual: <strong>${isStandalone ? "App instalada (pantalla completa)" : "Navegador web"}</strong><br/>Caché sin conexión: <strong>${esc(swStatusText)}</strong><br/>Tasa guardada: <strong>${esc(state.bcvNote || "Personalizada")}</strong>`;
       }
 
       // Navigation
@@ -1983,7 +2340,7 @@
         return state.accounts.map(a => `<option value="${esc(a.id)}" ${a.id === selectedId ? "selected" : ""}>${esc(a.name)}</option>`).join("");
       }
 
-      // Appointment Modal (Add / Edit)
+      // Appointment Modal
       function openAppointmentModal(apId = null) {
         const existing = apId ? state.appointments.find(x => x.id === apId) : null;
         const defTariff = state.tariffs[0] || { name: "Corte a domicilio", priceBs: 9500, costBs: 1000 };
@@ -2105,14 +2462,9 @@
               status: root.querySelector("#apStatus").value === "unpaid" ? "unpaid" : "scheduled",
               note: root.querySelector("#apNote").value.trim()
             };
-            if (existing) {
-              Object.assign(existing, payload);
-            } else {
-              state.appointments.push({ id: uid("ap"), ts: Date.now(), ...payload });
-            }
-            saveState();
-            closeModal();
-            renderAll();
+            if (existing) Object.assign(existing, payload);
+            else state.appointments.push({ id: uid("ap"), ts: Date.now(), ...payload });
+            saveState(); closeModal(); renderAll();
             showToast(existing ? "Cita actualizada" : "Cita guardada en agenda");
           });
 
@@ -2120,16 +2472,14 @@
           if (delBtn && existing) {
             delBtn.addEventListener("click", () => {
               state.appointments = state.appointments.filter(x => x.id !== existing.id);
-              saveState();
-              closeModal();
-              renderAll();
+              saveState(); closeModal(); renderAll();
               showToast("Cita eliminada de la agenda");
             });
           }
         });
       }
 
-      // Collect Appointment Modal (1-tap convert to real movement)
+      // Collect Appointment Modal
       function openCollectAppointmentModal(apId) {
         const ap = state.appointments.find(x => x.id === apId);
         if (!ap) return;
@@ -2210,19 +2560,13 @@
               date: root.querySelector("#cfDate").value || todayLocalISO(),
               kind: "service",
               title: titleIn.value.trim() || "Servicio",
-              grossBs,
-              costBs,
-              usdAmount: 0,
+              grossBs, costBs, usdAmount: 0,
               accountId: root.querySelector("#cfAcc").value,
-              toAccountId: "",
-              category: "libre",
-              debtId: "",
+              toAccountId: "", category: "libre", debtId: "",
               note: root.querySelector("#cfNote").value.trim()
             });
             state.appointments = state.appointments.filter(x => x.id !== ap.id);
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast(`Cobrado ${ap.client} (+${fmtBs(grossBs, 0)})`);
           });
         });
@@ -2292,18 +2636,12 @@
               date: root.querySelector("#sfDate").value || todayLocalISO(),
               kind: "service",
               title: root.querySelector("#sfTitle").value.trim() || "Servicio",
-              grossBs,
-              costBs,
-              usdAmount: 0,
+              grossBs, costBs, usdAmount: 0,
               accountId: root.querySelector("#sfAcc").value,
-              toAccountId: "",
-              category: "libre",
-              debtId: "",
+              toAccountId: "", category: "libre", debtId: "",
               note: root.querySelector("#sfNote").value.trim()
             });
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast(`Servicio guardado (+${fmtBs(grossBs, 0)})`);
           });
         });
@@ -2379,18 +2717,12 @@
               date: root.querySelector("#efDate").value || todayLocalISO(),
               kind: kindSel.value,
               title: root.querySelector("#efTitle").value.trim() || "Movimiento",
-              grossBs,
-              costBs: 0,
-              usdAmount: 0,
-              accountId: accSel.value,
-              toAccountId: "",
+              grossBs, costBs: 0, usdAmount: 0,
+              accountId: accSel.value, toAccountId: "",
               category: kindSel.value === "expense" ? catSel.value : "libre",
-              debtId: "",
-              note: root.querySelector("#efNote").value.trim()
+              debtId: "", note: root.querySelector("#efNote").value.trim()
             });
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast(kindSel.value === "expense" ? `Gasto registrado (-${fmtBs(grossBs, 0)})` : `Ingreso registrado (+${fmtBs(grossBs, 0)})`);
           });
         });
@@ -2440,18 +2772,12 @@
               date: root.querySelector("#trDate").value || todayLocalISO(),
               kind: "transfer",
               title: "Transferencia manual",
-              grossBs: amt,
-              costBs: 0,
-              usdAmount: 0,
-              accountId: from,
-              toAccountId: to,
-              category: "libre",
-              debtId: "",
+              grossBs: amt, costBs: 0, usdAmount: 0,
+              accountId: from, toAccountId: to,
+              category: "libre", debtId: "",
               note: root.querySelector("#trNote").value.trim()
             });
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast(`Movimiento guardado (${fmtBs(amt, 0)})`);
           });
         });
@@ -2461,10 +2787,7 @@
       function openDebtPayModal(preDebtId = "") {
         const m = computeModel();
         const unpaid = m.debtInfo.filter(d => d.remUsd > 0.01);
-        if (!unpaid.length) {
-          showToast("No tienes deudas pendientes por pagar");
-          return;
-        }
+        if (!unpaid.length) { showToast("No tienes deudas pendientes por pagar"); return; }
         const selected = unpaid.find(d => d.id === preDebtId) || unpaid[0];
         const suggestedBs = selected.allocatedBs > 0.5 ? selected.allocatedBs : "";
 
@@ -2525,18 +2848,11 @@
               date: root.querySelector("#dpDate").value || todayLocalISO(),
               kind: "debt_payment",
               title: `Pago: ${debt.name}`,
-              grossBs,
-              costBs: 0,
-              usdAmount: usdAmt,
+              grossBs, costBs: 0, usdAmount: usdAmt,
               accountId: root.querySelector("#dpAcc").value,
-              toAccountId: "",
-              category: "deudas",
-              debtId: debt.id,
-              note: ""
+              toAccountId: "", category: "deudas", debtId: debt.id, note: ""
             });
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast(`Abonado ${fmtUsd(usdAmt)} a ${debt.name}`);
           });
         });
@@ -2593,18 +2909,14 @@
             };
             if (existing) Object.assign(existing, payload);
             else state.debts.push({ id: uid("d"), ...payload });
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast(existing ? "Deuda actualizada" : "Deuda agregada");
           });
           const delBtn = root.querySelector("#dfDelBtn");
           if (delBtn && existing) {
             delBtn.addEventListener("click", () => {
               state.debts = state.debts.filter(d => d.id !== existing.id);
-              saveState();
-              closeModal();
-              renderAll();
+              saveState(); closeModal(); renderAll();
               showToast("Deuda eliminada");
             });
           }
@@ -2657,9 +2969,7 @@
             } else {
               a.initialBs = round2(num(root.querySelector("#bfInit").value));
             }
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast("Cuenta actualizada");
           });
         });
@@ -2686,9 +2996,7 @@
             if (r <= 0) { showToast("Ingresa una tasa válida"); return; }
             state.bcvRate = r;
             state.bcvNote = root.querySelector("#bqNote").value.trim();
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast(`Tasa actualizada a Bs. ${r.toFixed(2).replace(".", ",")}`);
           });
         });
@@ -2713,15 +3021,12 @@
               if (d) d.paidUsd = round2(Math.max(0, d.paidUsd - mov.usdAmount));
             }
             state.movements = state.movements.filter(x => x.id !== movId);
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast("Movimiento eliminado");
           });
         });
       }
 
-      // Copy helpers
       async function copyText(text, successMsg = "Copiado al portapapeles") {
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2730,7 +3035,6 @@
             return;
           }
         } catch (e) {}
-        // Fallback textarea modal
         openModal("Copia manual", `
           <div class="form-group">
             <label>Selecciona y copia el texto:</label>
@@ -2794,7 +3098,6 @@
         return lines.join("\n");
       }
 
-      // Import / Export JSON
       function exportJsonFile() {
         const data = JSON.stringify(state, null, 2);
         try {
@@ -2822,7 +3125,7 @@
           <div class="divider"></div>
           <div class="form-group">
             <label>Opción 2: Pegar el texto JSON aquí</label>
-            <textarea id="pasteJsonArea" placeholder='{"version":1,...}'></textarea>
+            <textarea id="pasteJsonArea" placeholder='{"version":3,...}'></textarea>
           </div>
           <button type="button" class="btn btn-primary btn-block" id="applyPasteJsonBtn">Cargar JSON pegado</button>
         `, (root) => {
@@ -2841,16 +3144,13 @@
         try {
           const parsed = JSON.parse(raw);
           state = sanitizeState(parsed);
-          saveState();
-          closeModal();
-          renderAll();
+          saveState(); closeModal(); renderAll();
           showToast("Respaldo cargado correctamente");
         } catch (e) {
           showToast("El archivo o texto no es un JSON válido");
         }
       }
 
-      // Toast
       let toastTimer = null;
       function showToast(msg) {
         const el = document.getElementById("toast");
@@ -2860,7 +3160,6 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
       }
 
-      // Event bindings
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
@@ -2877,6 +3176,7 @@
         else if (act === "open-debt-pay") openDebtPayModal("");
         else if (act === "open-transfer") openTransferModal();
         else if (act === "open-add-debt") openEditDebtModal(null);
+        else if (act === "open-add-loyalty") openLoyaltyClientModal(null);
       });
 
       document.querySelectorAll("#movFilters .pill-btn").forEach(btn => {
@@ -2894,6 +3194,14 @@
           renderAgenda(computeModel());
         });
       });
+
+      document.querySelectorAll("#loyFilters .pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          loyFilter = btn.dataset.lfilter;
+          renderFidelidad();
+        });
+      });
+
       document.getElementById("copyAgendaBtn").addEventListener("click", () => copyText(buildAgendaText(), "Ruta de agenda copiada"));
       document.getElementById("copySummaryBtn").addEventListener("click", () => copyText(buildWhatsAppSummary(), "Resumen listo para WhatsApp"));
       document.getElementById("copySummaryBtn2").addEventListener("click", () => copyText(buildWhatsAppSummary(), "Resumen listo para WhatsApp"));
@@ -2909,22 +3217,19 @@
         state.foodGoalUsd = f;
         state.bcvNote = n;
         if (/^\d{4}-\d{2}-\d{2}$/.test(ws)) state.weekStart = ws;
-        saveState();
-        renderAll();
+        saveState(); renderAll();
         showToast("Ajustes guardados");
       });
 
       document.getElementById("newWeekBtn").addEventListener("click", () => {
         state.weekStart = todayLocalISO();
-        saveState();
-        renderAll();
+        saveState(); renderAll();
         showToast("Nueva semana de comida iniciada hoy");
       });
 
       document.getElementById("addTariffBtn").addEventListener("click", () => {
         state.tariffs.push({ id: uid("t"), name: "Nuevo servicio", priceBs: 9500, costBs: 1000 });
-        saveState();
-        renderAjustes();
+        saveState(); renderAjustes();
       });
 
       document.getElementById("saveTariffsBtn").addEventListener("click", () => {
@@ -2939,8 +3244,7 @@
         });
         if (!next.length) { showToast("Deja al menos una tarifa válida"); return; }
         state.tariffs = next;
-        saveState();
-        renderAll();
+        saveState(); renderAll();
         showToast("Tarifas guardadas");
       });
 
@@ -2959,7 +3263,7 @@
 
       document.getElementById("resetAllBtn").addEventListener("click", () => {
         openModal("Reiniciar todos los datos", `
-          <p style="margin-top:0;font-size:14px;">Esto borrará tus movimientos, agenda, bancos personalizados y ajustes para volver al inicio limpio (<code>Bs. 0,00</code>, Ubii $50, Cashea $100).</p>
+          <p style="margin-top:0;font-size:14px;">Esto borrará tus movimientos, agenda, fidelidad, bancos personalizados y ajustes para volver al inicio limpio (<code>Bs. 0,00</code>, Ubii $50, Cashea $100).</p>
           <p class="card-sub">Si quieres guardar antes tu historial, usa <strong>Descargar respaldo JSON</strong> primero.</p>
           <div class="btn-row" style="margin-top:14px;">
             <button type="button" class="btn" id="raCancel" style="flex:1;">Cancelar</button>
@@ -2969,15 +3273,12 @@
           root.querySelector("#raCancel").addEventListener("click", closeModal);
           root.querySelector("#raConfirm").addEventListener("click", () => {
             state = defaultState();
-            saveState();
-            closeModal();
-            renderAll();
+            saveState(); closeModal(); renderAll();
             showToast("App reiniciada a cero");
           });
         });
       });
 
-      // Connectivity & PWA registration
       function updateOnlineStatus() {
         const online = navigator.onLine;
         const dot = document.getElementById("connDot");
@@ -3012,7 +3313,6 @@
         renderAjustes();
       });
 
-      // Register Service Worker only on valid origins (HTTPS / localhost)
       const isSwHost = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
       if ("serviceWorker" in navigator && isSwHost) {
         window.addEventListener("load", () => {
@@ -3035,7 +3335,6 @@
         swStatusText = "Este navegador no soporta Service Worker";
       }
 
-      // Initial render
       renderAll();
     })();
   </script>
